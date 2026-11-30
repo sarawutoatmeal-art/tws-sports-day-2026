@@ -3,7 +3,7 @@
 
 const EVENT_REG_STATE = {
   selectedColor: 'Green', // Default to Green (Jade Dynasty)
-  selectedCategory: 'football', // Start on Football or first sequential category ('sprint', 'relay', 'football', 'chairball', 'basketball', 'family', 'special', 'all')
+  selectedCategory: 'all', // Default to complete sequential overview ('all', 'sprint', 'relay', 'football', 'chairball', 'basketball', 'family', 'special')
   searchQuery: '',
   activeModalEventCode: null,
   activeModalSlotIndex: null,
@@ -660,7 +660,7 @@ function getAssignedStudentsForEvent(event, color) {
   return APP_STATE.students.filter(s => s.color === color && isStudentAssignedToEvent(s, event));
 }
 
-// RENDER THE REDESIGNED EVENT-FIRST VIEW
+// RENDER THE REDESIGNED EVENT-FIRST VIEW (WITH SEQUENTIAL ALL-SPORTS OVERVIEW & DISTINCT SPORT COLOR THEMES)
 function renderEventRegistrationView() {
   const container = document.getElementById('event-registration-content');
   if (!container) return;
@@ -673,8 +673,6 @@ function renderEventRegistrationView() {
   // 1. Calculate House Overview Stats
   const houseStudents = APP_STATE.students.filter(s => s.color === color);
   const totalAthletes = houseStudents.length;
-  const participatingAthletes = houseStudents.filter(s => s.events && s.events.length > 0).length;
-  const participationRate = totalAthletes > 0 ? Math.round((participatingAthletes / totalAthletes) * 100) : 0;
 
   // Category counts
   let sprintFilled = 0;
@@ -682,7 +680,8 @@ function renderEventRegistrationView() {
   let footballFilled = 0;
   let chairballFilled = 0;
   let basketballFilled = 0;
-  let familyFilled = 0;
+  let familyOnlyFilled = 0;
+  let specialOnlyFilled = 0;
 
   EVENT_REGISTRATION_CONFIG.forEach(ev => {
     const count = getAssignedStudentsForEvent(ev, color).length;
@@ -691,8 +690,12 @@ function renderEventRegistrationView() {
     if (ev.category === 'football') footballFilled += Math.min(count, ev.quota);
     if (ev.category === 'chairball') chairballFilled += Math.min(count, ev.quota);
     if (ev.category === 'basketball') basketballFilled += Math.min(count, ev.quota);
-    if (ev.category === 'family' || ev.category === 'special') familyFilled += Math.min(count, ev.quota);
+    if (ev.category === 'family') familyOnlyFilled += Math.min(count, ev.quota);
+    if (ev.category === 'special') specialOnlyFilled += Math.min(count, ev.quota);
   });
+
+  const totalSlotsFilled = sprintFilled + relayFilled + footballFilled + chairballFilled + basketballFilled + familyOnlyFilled + specialOnlyFilled;
+  const totalSlotsCapacity = 22 + 24 + 9 + 6 + 6 + 27 + 4; // 98 total slots
 
   const kingdomThemes = {
     Purple: { name: 'Amethyst Kingdom', thai: 'สีม่วง (Amethyst)', badge: 'bg-purple-600 text-white', border: 'border-purple-300', bg: 'bg-purple-50/50', activeBorder: 'border-purple-600 ring-2 ring-purple-200' },
@@ -703,34 +706,183 @@ function renderEventRegistrationView() {
 
   const theme = kingdomThemes[color] || kingdomThemes.Green;
 
-  // Build sequential category list
-  const categoryPills = [
-    { id: 'football', icon: '⚽', label: isEn ? 'Football (9 Slots)' : 'ฟุตบอลแบ่งเซต (9 คน)', quota: `${footballFilled}/9`, filled: footballFilled, total: 9 },
-    { id: 'sprint', icon: '🏃', label: isEn ? '30m Sprint (22 Heats)' : 'วิ่ง 30 ม. (22 Heats)', quota: `${sprintFilled}/22`, filled: sprintFilled, total: 22 },
-    { id: 'relay', icon: '🤝', label: isEn ? '6x30m Relay (4 Events)' : 'วิ่งผลัด 6x30ม. (4 รายการ)', quota: `${relayFilled}/24`, filled: relayFilled, total: 24 },
-    { id: 'chairball', icon: '🎯', label: isEn ? 'Chairball (6 Slots)' : 'แชร์บอล ป.1–ป.2 (6 คน)', quota: `${chairballFilled}/6`, filled: chairballFilled, total: 6 },
-    { id: 'basketball', icon: '🏀', label: isEn ? 'Basketball 3x3 (6 Slots)' : 'บาส 3x3 (6 คน)', quota: `${basketballFilled}/6`, filled: basketballFilled, total: 6 },
-    { id: 'family', icon: '👨‍👩‍👧‍👦', label: isEn ? 'Family & Special' : 'เกมครอบครัว & พิเศษ', quota: `${familyFilled}/31`, filled: familyFilled, total: 31 },
-    { id: 'all', icon: '📋', label: isEn ? 'All 36 Events' : 'รายการทั้งหมด (36)', quota: isEn ? '36 Events' : '36 รายการ' }
-  ];
+  // Distinct Sport Color Themes for the 7 Sequential Sport Disciplines
+  const SPORT_GROUP_METADATA = {
+    sprint: {
+      order: 1,
+      id: 'sprint',
+      icon: '🏃',
+      title: isEn ? '1. 30-Meter Sprint (22 Heats • G1–G6)' : 'ลำดับที่ 1: กรีฑาลู่ วิ่ง 30 เมตร (22 รอบ • ป.1–ป.6)',
+      shortLabel: isEn ? '1. 30m Sprint' : '1. วิ่ง 30 ม. (22 รอบ)',
+      subtitle: isEn ? '09:00 – 09:45 (Call: 08:50) • Main Sprint Track • 1 Runner/Heat' : 'เวลา 09:00 – 09:45 น. (เรียกรวม 08:50 น.) • ลู่วิ่งหลัก • โควตารอบละ 1 คน/สี',
+      filled: sprintFilled,
+      total: 22,
+      pillStyle: 'border-blue-300 bg-blue-50/80 text-blue-900 hover:bg-blue-100',
+      pillActive: 'bg-blue-600 text-white border-blue-700 ring-2 ring-blue-300 shadow-sm',
+      pillBadge: 'bg-blue-200/80 text-blue-900',
+      sectionBanner: 'bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 text-white border-2 border-blue-800',
+      sectionContainer: 'border-2 border-blue-200 bg-blue-50/20 rounded-3xl p-4 sm:p-5 space-y-4',
+      cardOddBorder: 'border-2 border-blue-400 border-l-[8px] border-l-blue-600 bg-white',
+      cardEvenBorder: 'border-2 border-sky-400 border-l-[8px] border-l-sky-500 bg-white',
+      cardOddHeader: 'bg-gradient-to-r from-blue-100/90 via-blue-50 to-white border-b border-blue-200',
+      cardEvenHeader: 'bg-gradient-to-r from-sky-100/90 via-cyan-50 to-white border-b border-sky-200',
+      codeBadgeOdd: 'bg-blue-600 text-white',
+      codeBadgeEven: 'bg-sky-600 text-white',
+      rulesBar: 'bg-blue-50/60 border-b border-blue-100 text-blue-950'
+    },
+    relay: {
+      order: 2,
+      id: 'relay',
+      icon: '🤝',
+      title: isEn ? '2. 6×30m Shuttle Relay (4 Events • Junior & Senior)' : 'ลำดับที่ 2: วิ่งผลัด 6×30 เมตร (4 รายการ • รุ่นเล็ก & รุ่นโต)',
+      shortLabel: isEn ? '2. 6x30m Relay' : '2. วิ่งผลัด 6×30ม. (4 ชุด)',
+      subtitle: isEn ? '09:45 – 10:00 (Call: 09:35) • Main Track • 6 Runners/Team' : 'เวลา 09:45 – 10:00 น. (เรียกรวม 09:35 น.) • ลู่วิ่งหลัก • ทีมละ 6 คน (ชั้นละ 2 คน)',
+      filled: relayFilled,
+      total: 24,
+      pillStyle: 'border-indigo-300 bg-indigo-50/80 text-indigo-900 hover:bg-indigo-100',
+      pillActive: 'bg-indigo-600 text-white border-indigo-700 ring-2 ring-indigo-300 shadow-sm',
+      pillBadge: 'bg-indigo-200/80 text-indigo-900',
+      sectionBanner: 'bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-600 text-white border-2 border-indigo-800',
+      sectionContainer: 'border-2 border-indigo-200 bg-indigo-50/20 rounded-3xl p-4 sm:p-5 space-y-4',
+      cardOddBorder: 'border-2 border-indigo-400 border-l-[8px] border-l-indigo-600 bg-white',
+      cardEvenBorder: 'border-2 border-violet-400 border-l-[8px] border-l-violet-500 bg-white',
+      cardOddHeader: 'bg-gradient-to-r from-indigo-100/90 via-indigo-50 to-white border-b border-indigo-200',
+      cardEvenHeader: 'bg-gradient-to-r from-violet-100/90 via-purple-50 to-white border-b border-violet-200',
+      codeBadgeOdd: 'bg-indigo-600 text-white',
+      codeBadgeEven: 'bg-violet-600 text-white',
+      rulesBar: 'bg-indigo-50/60 border-b border-indigo-100 text-indigo-950'
+    },
+    football: {
+      order: 3,
+      id: 'football',
+      icon: '⚽',
+      title: isEn ? '3. Football Split-Squad Championship (9 Players • G3–G6)' : 'ลำดับที่ 3: ฟุตบอลแบ่งเซต Championship (9 คน • ป.3–ป.6)',
+      shortLabel: isEn ? '3. Football (9)' : '3. ฟุตบอลแบ่งเซต (9 คน)',
+      subtitle: isEn ? '10:00 – 10:15 (Call: 09:50) • Gymnasium • 4 Junior + 4 Senior + 1 GK' : 'เวลา 10:00 – 10:15 น. (เรียกรวม 09:50 น.) • สนามโรงยิม • G3-4 (4 คน) + G5-6 (4 คน) + โกล์รุ่นโต (1 คน)',
+      filled: footballFilled,
+      total: 9,
+      pillStyle: 'border-emerald-300 bg-emerald-50/80 text-emerald-900 hover:bg-emerald-100',
+      pillActive: 'bg-emerald-600 text-white border-emerald-700 ring-2 ring-emerald-300 shadow-sm',
+      pillBadge: 'bg-emerald-200/80 text-emerald-900',
+      sectionBanner: 'bg-gradient-to-r from-emerald-700 via-emerald-600 to-green-600 text-white border-2 border-emerald-800',
+      sectionContainer: 'border-2 border-emerald-200 bg-emerald-50/20 rounded-3xl p-4 sm:p-5 space-y-4',
+      cardOddBorder: 'border-2 border-emerald-500 border-l-[8px] border-l-emerald-600 bg-white',
+      cardEvenBorder: 'border-2 border-emerald-500 border-l-[8px] border-l-emerald-600 bg-white',
+      cardOddHeader: 'bg-gradient-to-r from-emerald-100/90 via-emerald-50 to-white border-b border-emerald-200',
+      cardEvenHeader: 'bg-gradient-to-r from-emerald-100/90 via-emerald-50 to-white border-b border-emerald-200',
+      codeBadgeOdd: 'bg-emerald-600 text-white',
+      codeBadgeEven: 'bg-emerald-600 text-white',
+      rulesBar: 'bg-emerald-50/60 border-b border-emerald-100 text-emerald-950'
+    },
+    chairball: {
+      order: 4,
+      id: 'chairball',
+      icon: '🎯',
+      title: isEn ? '4. Primary Chairball G1–G2 (6 Players)' : 'ลำดับที่ 4: แชร์บอลรุ่นเล็ก ป.1–ป.2 (6 คน • ในสนาม 5 + ถือตะกร้า 1)',
+      shortLabel: isEn ? '4. Chairball (6)' : '4. แชร์บอล ป.1–2 (6 คน)',
+      subtitle: isEn ? '10:15 – 10:25 (Call: 10:05) • Courts A & B • G1–G2 Mixed' : 'เวลา 10:15 – 10:25 น. (เรียกรวม 10:05 น.) • สนาม A & B พร้อมกัน • เฉพาะ ป.1–ป.2',
+      filled: chairballFilled,
+      total: 6,
+      pillStyle: 'border-amber-300 bg-amber-50/80 text-amber-900 hover:bg-amber-100',
+      pillActive: 'bg-amber-500 text-white border-amber-600 ring-2 ring-amber-300 shadow-sm',
+      pillBadge: 'bg-amber-200/80 text-amber-900',
+      sectionBanner: 'bg-gradient-to-r from-amber-600 via-orange-500 to-amber-500 text-white border-2 border-amber-700',
+      sectionContainer: 'border-2 border-amber-200 bg-amber-50/20 rounded-3xl p-4 sm:p-5 space-y-4',
+      cardOddBorder: 'border-2 border-amber-400 border-l-[8px] border-l-amber-500 bg-white',
+      cardEvenBorder: 'border-2 border-orange-400 border-l-[8px] border-l-orange-500 bg-white',
+      cardOddHeader: 'bg-gradient-to-r from-amber-100/90 via-yellow-50 to-white border-b border-amber-200',
+      cardEvenHeader: 'bg-gradient-to-r from-orange-100/90 via-amber-50 to-white border-b border-orange-200',
+      codeBadgeOdd: 'bg-amber-600 text-white',
+      codeBadgeEven: 'bg-orange-600 text-white',
+      rulesBar: 'bg-amber-50/60 border-b border-amber-100 text-amber-950'
+    },
+    basketball: {
+      order: 5,
+      id: 'basketball',
+      icon: '🏀',
+      title: isEn ? '5. Basketball 3×3 Junior & Senior (6 Players • G3–G6)' : 'ลำดับที่ 5: บาสเกตบอล 3×3 ชุดเล็ก & ชุดโต (รวม 6 คน • ป.3–ป.6)',
+      shortLabel: isEn ? '5. Basketball (6)' : '5. บาส 3×3 (6 คน)',
+      subtitle: isEn ? '10:25 – 10:35 (Call: 10:15) • Courts A & B • 3 Junior + 3 Senior' : 'เวลา 10:25 – 10:35 น. (เรียกรวม 10:15 น.) • สนาม A & B • ชุดเล็ก ป.3-4 (3 คน) + ชุดโต ป.5-6 (3 คน)',
+      filled: basketballFilled,
+      total: 6,
+      pillStyle: 'border-teal-300 bg-teal-50/80 text-teal-900 hover:bg-teal-100',
+      pillActive: 'bg-teal-600 text-white border-teal-700 ring-2 ring-teal-300 shadow-sm',
+      pillBadge: 'bg-teal-200/80 text-teal-900',
+      sectionBanner: 'bg-gradient-to-r from-teal-700 via-teal-600 to-cyan-600 text-white border-2 border-teal-800',
+      sectionContainer: 'border-2 border-teal-200 bg-teal-50/20 rounded-3xl p-4 sm:p-5 space-y-4',
+      cardOddBorder: 'border-2 border-teal-400 border-l-[8px] border-l-teal-600 bg-white',
+      cardEvenBorder: 'border-2 border-cyan-400 border-l-[8px] border-l-cyan-600 bg-white',
+      cardOddHeader: 'bg-gradient-to-r from-teal-100/90 via-teal-50 to-white border-b border-teal-200',
+      cardEvenHeader: 'bg-gradient-to-r from-cyan-100/90 via-cyan-50 to-white border-b border-cyan-200',
+      codeBadgeOdd: 'bg-teal-600 text-white',
+      codeBadgeEven: 'bg-cyan-600 text-white',
+      rulesBar: 'bg-teal-50/60 border-b border-teal-100 text-teal-950'
+    },
+    family: {
+      order: 6,
+      id: 'family',
+      icon: '👨‍👩‍👧‍👦',
+      title: isEn ? '6. Family Fun Games (4 Events • Fastball, Hula Hoop, 3-Legged)' : 'ลำดับที่ 6: เกมครอบครัวสัมพันธ์ (4 รายการ • โยนบอล, ฮูลาฮูป, เดิน 3 ขา)',
+      shortLabel: isEn ? '6. Family Games' : '6. เกมครอบครัว (4 เกม)',
+      subtitle: isEn ? '10:35 – 11:15 (Call: 10:25) • Central Arena & Track' : 'เวลา 10:35 – 11:15 น. (เรียกรวม 10:25 น.) • สนามกลางและลู่วิ่งหลัก',
+      filled: familyOnlyFilled,
+      total: 24,
+      pillStyle: 'border-purple-300 bg-purple-50/80 text-purple-900 hover:bg-purple-100',
+      pillActive: 'bg-purple-600 text-white border-purple-700 ring-2 ring-purple-300 shadow-sm',
+      pillBadge: 'bg-purple-200/80 text-purple-900',
+      sectionBanner: 'bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600 text-white border-2 border-purple-800',
+      sectionContainer: 'border-2 border-purple-200 bg-purple-50/20 rounded-3xl p-4 sm:p-5 space-y-4',
+      cardOddBorder: 'border-2 border-purple-400 border-l-[8px] border-l-purple-600 bg-white',
+      cardEvenBorder: 'border-2 border-fuchsia-400 border-l-[8px] border-l-fuchsia-500 bg-white',
+      cardOddHeader: 'bg-gradient-to-r from-purple-100/90 via-purple-50 to-white border-b border-purple-200',
+      cardEvenHeader: 'bg-gradient-to-r from-fuchsia-100/90 via-pink-50 to-white border-b border-fuchsia-200',
+      codeBadgeOdd: 'bg-purple-600 text-white',
+      codeBadgeEven: 'bg-fuchsia-600 text-white',
+      rulesBar: 'bg-purple-50/60 border-b border-purple-100 text-purple-950'
+    },
+    special: {
+      order: 7,
+      id: 'special',
+      icon: '⭐',
+      title: isEn ? '7. Special Parent vs Kid Exhibition Matches (2 Events)' : 'ลำดับที่ 7: แมตช์พิเศษ คุณแม่/คุณพ่อ vs ทีมลูก All-Stars (2 รายการ)',
+      shortLabel: isEn ? '7. Special Match' : '7. แมตช์พิเศษ (2 นัด)',
+      subtitle: isEn ? '11:15 – 11:35 (Call: 11:05) • Courts A & Gym • 2 All-Stars/House' : 'เวลา 11:15 – 11:35 น. (เรียกรวม 11:05 น.) • ตัวแทน All-Stars สีละ 2 คน',
+      filled: specialOnlyFilled,
+      total: 4,
+      pillStyle: 'border-rose-300 bg-rose-50/80 text-rose-900 hover:bg-rose-100',
+      pillActive: 'bg-rose-600 text-white border-rose-700 ring-2 ring-rose-300 shadow-sm',
+      pillBadge: 'bg-rose-200/80 text-rose-900',
+      sectionBanner: 'bg-gradient-to-r from-rose-700 via-rose-600 to-pink-600 text-white border-2 border-rose-800',
+      sectionContainer: 'border-2 border-rose-200 bg-rose-50/20 rounded-3xl p-4 sm:p-5 space-y-4',
+      cardOddBorder: 'border-2 border-rose-400 border-l-[8px] border-l-rose-600 bg-white',
+      cardEvenBorder: 'border-2 border-pink-400 border-l-[8px] border-l-pink-500 bg-white',
+      cardOddHeader: 'bg-gradient-to-r from-rose-100/90 via-rose-50 to-white border-b border-rose-200',
+      cardEvenHeader: 'bg-gradient-to-r from-pink-100/90 via-rose-50 to-white border-b border-pink-200',
+      codeBadgeOdd: 'bg-rose-600 text-white',
+      codeBadgeEven: 'bg-pink-600 text-white',
+      rulesBar: 'bg-rose-50/60 border-b border-rose-100 text-rose-950'
+    }
+  };
+
+  const orderedSportKeys = ['sprint', 'relay', 'football', 'chairball', 'basketball', 'family', 'special'];
 
   let html = `
-    <!-- Top Kingdom Selector & Overview Banner -->
-    <div class="rounded-3xl border ${theme.border} ${theme.bg} p-5 sm:p-6 shadow-sm space-y-5">
+    <!-- Top Kingdom Selector & Overview Banner (คงระบบแยกสี 4 อาณาจักรไว้ตามเดิม) -->
+    <div class="rounded-3xl border-2 ${theme.border} ${theme.bg} p-5 sm:p-6 shadow-sm space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${theme.badge} shadow-xs mb-1.5">
             ${isEn ? theme.name : theme.thai} • ${totalAthletes} ${isEn ? 'Athletes' : 'คน'}
           </span>
           <h2 class="text-xl sm:text-2xl font-black font-royal text-[#0B1E36]">
-            ${isEn ? 'Event-First Team Registration & Locked Slots' : 'ระบบลงทะเบียนตามรายการแข่งขันและโควตาทีม'}
+            ${isEn ? 'All-Sports Sequential Registration & Quota Slots' : 'หน้ารวมระบบลงทะเบียนกีฬาแยกตามลำดับและสีประเภทกีฬา'}
           </h2>
           <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-            ${isEn ? 'Select a sport discipline below to manage squad roster slots with automatic soft validation.' : 'เลือกชนิดกีฬาด้านล่างเพื่อใส่รายชื่อนักเรียนลงในช่อง Slot ล็อกจำนวนคน พร้อมระบบตรวจจับเพศและชั้นเรียนเตือนสีแดง'}
+            ${isEn ? 'All 7 sport disciplines arranged in chronological order with distinct color frames so teachers never get confused.' : 'แยกสีประจำบ้าน 4 สี + แยกสีกรอบตามชนิดกีฬาทั้ง 7 ลำดับการแข่งขันอย่างชัดเจน เพื่อไม่ให้คุณครูสับสน'}
           </p>
         </div>
 
-        <!-- 4 House Switcher Buttons -->
+        <!-- 4 House Switcher Buttons (คงไว้ตามเดิม) -->
         <div class="flex items-center gap-2 flex-wrap">
           ${['Purple', 'Red', 'Yellow', 'Green'].map(col => {
             const hStudents = APP_STATE.students.filter(s => s.color === col);
@@ -742,7 +894,7 @@ function renderEventRegistrationView() {
             return `
               <button 
                 onclick="setEventRegColor('${col}')"
-                class="px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 border ${
+                class="px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 border cursor-pointer ${
                   isActive ? tInfo.activeBorder + ' ' + tInfo.badge : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 } shadow-xs"
               >
@@ -756,37 +908,59 @@ function renderEventRegistrationView() {
         </div>
       </div>
 
-      <!-- Sequential Activity Cards / Navigation Bar (แก้ตาลาย: เรียงลำดับกีฬาชัดเจน) -->
-      <div class="pt-3 border-t border-slate-200/70">
-        <div class="text-xs font-bold text-slate-600 mb-2 flex items-center justify-between">
+      <!-- Sport Discipline Filter & Sequential Overview Selector (แยกสีตามชนิดกีฬา 1–7 ชัดเจน) -->
+      <div class="pt-4 border-t border-slate-200/80">
+        <div class="text-xs font-bold text-slate-700 mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <span class="flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-            <span>${isEn ? 'Step 1: Choose Sport Discipline (In Order)' : 'ขั้นตอนที่ 1: เลือกชนิดกีฬาตามลำดับ (คลิกเพื่อเปิดตารางช่องลงชื่อ)'}:</span>
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#0B1E36] text-[#C59A3F] text-xs font-black">1-7</span>
+            <span>${isEn ? 'View All Sports in Chronological Order or Filter by Sport Color:' : 'เลือกดู "หน้ารวมทุกกีฬาเรียงตามลำดับ 1–7" หรือกดเลือกเฉพาะชนิดกีฬา (แยกสีชัดเจน):'}</span>
           </span>
-          <span class="text-[11px] text-slate-400 font-mono">${categoryPills.length} Disciplines</span>
+          <span class="text-[11px] font-mono font-bold text-slate-600 bg-white px-2.5 py-1 rounded-full border border-slate-200">
+            ${isEn ? 'Total Filled:' : 'ยอดลงชื่อรวมทุกกีฬา:'} ${totalSlotsFilled} / ${totalSlotsCapacity} ${isEn ? 'Slots' : 'ที่นั่ง'}
+          </span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2">
-          ${categoryPills.map(cat => {
-            const isCatActive = activeCategory === cat.id;
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+          <!-- Button 0: ALL SPORTS IN ORDER (หน้ารวมกีฬาทั้งหมดเรียงตามลำดับ) -->
+          <button 
+            onclick="setEventRegCategory('all')"
+            class="p-2.5 rounded-xl border-2 text-left transition flex flex-col justify-between cursor-pointer ${
+              activeCategory === 'all'
+                ? 'bg-[#0B1E36] text-white border-[#C59A3F] shadow-md ring-2 ring-amber-400/50'
+                : 'bg-white text-[#0B1E36] border-slate-300 hover:border-[#0B1E36] hover:bg-slate-50'
+            }"
+          >
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-base">📋</span>
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                activeCategory === 'all' ? 'bg-[#C59A3F] text-[#0B1E36]' : 'bg-slate-200 text-slate-800'
+              }">
+                1–7 ครบ
+              </span>
+            </div>
+            <div class="text-[11px] font-extrabold leading-tight">${isEn ? 'All Sports Overview' : 'หน้ารวมทุกกีฬา (เรียงลำดับ)'}</div>
+          </button>
+
+          <!-- Buttons 1 to 7: Color-Coded by Sport Discipline -->
+          ${orderedSportKeys.map(k => {
+            const meta = SPORT_GROUP_METADATA[k];
+            const isCatActive = activeCategory === k;
             return `
               <button 
-                onclick="setEventRegCategory('${cat.id}')"
-                class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${
-                  isCatActive 
-                    ? 'bg-[#0B1E36] text-white border-[#0B1E36] shadow-sm ring-2 ring-amber-400/40' 
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                onclick="setEventRegCategory('${k}')"
+                class="p-2.5 rounded-xl border-2 text-left transition flex flex-col justify-between cursor-pointer ${
+                  isCatActive ? meta.pillActive : meta.pillStyle
                 }"
               >
                 <div class="flex items-center justify-between gap-1 mb-1">
-                  <span class="text-base">${cat.icon}</span>
+                  <span class="text-base">${meta.icon}</span>
                   <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                    isCatActive ? 'bg-white/20 text-[#F4E7BD]' : 'bg-slate-100 text-slate-600'
+                    isCatActive ? 'bg-white/25 text-white' : meta.pillBadge
                   }">
-                    ${cat.quota}
+                    ${meta.filled}/${meta.total}
                   </span>
                 </div>
-                <div class="text-[11px] font-bold truncate leading-tight">${cat.label}</div>
+                <div class="text-[11px] font-extrabold truncate leading-tight">${meta.shortLabel}</div>
               </button>
             `;
           }).join('')}
@@ -795,97 +969,199 @@ function renderEventRegistrationView() {
     </div>
   `;
 
-  // 2. Filter Events based on selected category & search
-  let displayEvents = EVENT_REGISTRATION_CONFIG;
-  if (activeCategory !== 'all') {
-    if (activeCategory === 'family') {
-      displayEvents = displayEvents.filter(ev => ev.category === 'family' || ev.category === 'special');
-    } else {
-      displayEvents = displayEvents.filter(ev => ev.category === activeCategory);
-    }
-  }
-
-  if (searchQuery) {
-    displayEvents = displayEvents.filter(ev => 
-      ev.title.toLowerCase().includes(searchQuery) ||
-      ev.titleEn.toLowerCase().includes(searchQuery) ||
-      ev.code.toLowerCase().includes(searchQuery) ||
-      ev.location.toLowerCase().includes(searchQuery) ||
-      ev.rules.toLowerCase().includes(searchQuery)
-    );
-  }
-
-  // 3. Search Bar & Status Header
+  // 2. Search Bar & Quick Jump Index (when in 'all' overview mode)
   html += `
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-      <div class="flex items-center gap-2">
-        <h3 class="text-base font-bold text-[#0B1E36]">
-          ${isEn ? 'Roster Slots & Quotas' : 'ตารางช่องใส่รายชื่อนักกีฬาตามโควตา'}
-        </h3>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
-          ${displayEvents.length} ${isEn ? 'Events' : 'รายการ'}
+    <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+          ${activeCategory === 'all' 
+            ? (isEn ? '📌 Sequential All-Sports Overview (Orders 1 to 7):' : '📌 หน้ารวมกีฬาทั้งหมด แยกไล่ลงไปตามลำดับที่ 1 ถึง 7:')
+            : (isEn ? '📌 Filtered Sport View:' : '📌 กำลังแสดงเฉพาะหมวดกีฬาที่เลือก:')}
         </span>
+        ${activeCategory !== 'all' ? `
+          <button 
+            onclick="setEventRegCategory('all')" 
+            class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#0B1E36] text-[#F4E7BD] hover:bg-[#162F52] transition cursor-pointer shadow-2xs"
+          >
+            <span>📋 กลับไปดูหน้ารวมทุกกีฬาตามลำดับ (1–7)</span>
+          </button>
+        ` : ''}
       </div>
 
-      <div class="relative w-full sm:w-72">
+      <div class="relative w-full md:w-80">
         <input 
           type="text" 
           value="${EVENT_REG_STATE.searchQuery}"
           oninput="setEventRegSearch(this.value)"
-          placeholder="${isEn ? 'Search heat, division, rules...' : 'ค้นหารายการ, รุ่น, กติกา...'}"
-          class="w-full pl-9 pr-4 py-2 rounded-xl text-xs border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0B1E36] transition"
+          placeholder="${isEn ? 'Search event code, sport, grade, rules...' : 'ค้นหารหัส E01, ชื่อกีฬา, ชั้นเรียน, กติกา...'}"
+          class="w-full pl-9 pr-4 py-2 rounded-xl text-xs border-2 border-slate-200 bg-white focus:outline-none focus:border-[#0B1E36] transition shadow-2xs"
         />
         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
       </div>
     </div>
   `;
 
-  // 4. Render Event Cards with Locked Slots
-  if (displayEvents.length === 0) {
-    html += `
-      <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-400 text-xs">
-        ${isEn ? 'No competition events found matching your search.' : 'ไม่พบรายการแข่งขันที่ตรงกับเงื่อนไขการค้นหา'}
-      </div>
-    `;
-  } else {
-    html += `<div class="space-y-6">`;
+  // 3. Determine which Sport Groups to display in chronological order (1 to 7)
+  const groupsToRender = activeCategory === 'all'
+    ? orderedSportKeys
+    : orderedSportKeys.filter(k => k === activeCategory);
 
-    displayEvents.forEach(ev => {
+  let totalMatchedEvents = 0;
+  let sectionsHtml = `<div class="space-y-8">`;
+
+  groupsToRender.forEach(groupKey => {
+    const meta = SPORT_GROUP_METADATA[groupKey];
+    let groupEvents = EVENT_REGISTRATION_CONFIG.filter(ev => ev.category === groupKey);
+
+    if (searchQuery) {
+      groupEvents = groupEvents.filter(ev =>
+        ev.title.toLowerCase().includes(searchQuery) ||
+        ev.titleEn.toLowerCase().includes(searchQuery) ||
+        ev.code.toLowerCase().includes(searchQuery) ||
+        ev.location.toLowerCase().includes(searchQuery) ||
+        ev.rules.toLowerCase().includes(searchQuery)
+      );
+    }
+
+    if (groupEvents.length === 0) return;
+    totalMatchedEvents += groupEvents.length;
+
+    // Render Sport Discipline Section Wrapper with Distinct Color Banner
+    sectionsHtml += `
+      <div id="reg-sport-section-${groupKey}" class="${meta.sectionContainer} shadow-sm">
+        
+        <!-- Sport Section Header Banner (แยกสีตามประเภทกีฬาและลำดับชัดเจน) -->
+        <div class="${meta.sectionBanner} rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+              ${meta.icon}
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-white text-slate-900 shadow-2xs">
+                  ${isEn ? `ORDER #${meta.order}` : `ลำดับที่ ${meta.order} / 7`}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/25 text-white border border-white/20">
+                  ${groupEvents.length} ${isEn ? 'Events' : 'รายการย่อย'}
+                </span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-black font-royal tracking-wide text-white">
+                ${meta.title}
+              </h3>
+              <p class="text-xs text-white/90 mt-0.5 font-medium">
+                ${meta.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <!-- Progress Counter for this Sport Discipline -->
+          <div class="flex items-center gap-3 bg-black/20 backdrop-blur-xs px-4 py-2.5 rounded-2xl border border-white/15 shrink-0 self-start lg:self-center">
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-white/80 font-bold">
+                ${isEn ? 'Squad Slots Filled' : 'ยอดลงชื่อหมวดนี้'}
+              </div>
+              <div class="text-base sm:text-lg font-black font-mono text-white">
+                ${meta.filled} / ${meta.total} <span class="text-xs font-normal text-white/80">${isEn ? 'Slots' : 'คน'}</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs ${
+              meta.filled >= meta.total ? 'bg-emerald-400 text-emerald-950' : 'bg-white/20 text-white'
+            }">
+              ${Math.round((meta.filled / Math.max(1, meta.total)) * 100)}%
+            </div>
+          </div>
+        </div>
+
+        <!-- Events List inside this Sport Section -->
+        <div class="space-y-4">
+    `;
+
+    let lastSprintGrade = null;
+
+    groupEvents.forEach((ev, idxInGroup) => {
+      // If inside 30m Sprint (22 Heats), add a clear Grade Level Sub-Banner whenever grade changes (G1 -> G6)
+      if (groupKey === 'sprint' && ev.minGrade !== lastSprintGrade) {
+        lastSprintGrade = ev.minGrade;
+        const gradeEvents = groupEvents.filter(e => e.minGrade === lastSprintGrade);
+        let gradeFilled = 0;
+        gradeEvents.forEach(ge => {
+          gradeFilled += Math.min(getAssignedStudentsForEvent(ge, color).length, ge.quota);
+        });
+
+        sectionsHtml += `
+          <div class="pt-2">
+            <div class="px-4 py-2.5 rounded-xl bg-[#0B1E36] text-white border-l-4 border-l-[#C59A3F] shadow-xs flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#C59A3F] text-[#0B1E36] font-black text-xs">
+                  G.${lastSprintGrade}
+                </span>
+                <span class="text-xs sm:text-sm font-extrabold tracking-wide">
+                  ${isEn ? `Grade ${lastSprintGrade} Sprint Heats (${gradeEvents.length} Races)` : `กลุ่มวิ่ง 30 เมตร ระดับชั้นประถมศึกษาปีที่ ${lastSprintGrade} (${gradeEvents.length} รอบ)`}
+                </span>
+              </div>
+              <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full ${
+                gradeFilled >= gradeEvents.length ? 'bg-emerald-500 text-white' : 'bg-white/15 text-[#F4E7BD]'
+              }">
+                ${isEn ? 'Filled:' : 'ลงชื่อแล้ว:'} ${gradeFilled}/${gradeEvents.length}
+              </span>
+            </div>
+          </div>
+        `;
+      }
+
       const assigned = getAssignedStudentsForEvent(ev, color);
       const isFull = assigned.length >= ev.quota;
       const isOver = assigned.length > ev.quota;
-      const emptySlotsCount = Math.max(0, ev.quota - assigned.length);
+      const isOddInGroup = (idxInGroup % 2 === 0);
 
       // Status pill styling
       let statusPill = '';
       if (isOver) {
-        statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-black bg-rose-100 text-rose-800 border border-rose-300">⚠️ ${isEn ? 'Exceeded' : 'เกินโควตา'}: ${assigned.length}/${ev.quota}</span>`;
+        statusPill = `<span class="px-3 py-1 rounded-full text-xs font-mono font-black bg-rose-100 text-rose-800 border-2 border-rose-300 shadow-2xs">⚠️ ${isEn ? 'Exceeded' : 'เกินโควตา'}: ${assigned.length}/${ev.quota}</span>`;
       } else if (isFull) {
-        statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-black bg-emerald-100 text-emerald-800 border border-emerald-300">✓ ${isEn ? 'Full Quota' : 'ลงครบแล้ว'}: ${assigned.length}/${ev.quota}</span>`;
+        statusPill = `<span class="px-3 py-1 rounded-full text-xs font-mono font-black bg-emerald-100 text-emerald-800 border-2 border-emerald-400 shadow-2xs">✓ ${isEn ? 'Full Quota' : 'ลงครบแล้ว'}: ${assigned.length}/${ev.quota}</span>`;
       } else {
-        statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300">${isEn ? 'Open' : 'ว่าง'}: ${assigned.length}/${ev.quota}</span>`;
+        statusPill = `<span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-900 border-2 border-amber-300 shadow-2xs">${isEn ? 'Open' : 'ยังว่าง'}: ${assigned.length}/${ev.quota}</span>`;
       }
 
-      // Check if this is Football (E27) or Relay/Basket with explicit slotsConfig
+      // Gender badge for clarity (Boy / Girl / Mixed)
+      let genderBadge = '';
+      if (ev.gender === 'Boy') {
+        genderBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-300">👦 ${isEn ? 'Boys' : 'ชาย'}</span>`;
+      } else if (ev.gender === 'Girl') {
+        genderBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-pink-100 text-pink-800 border border-pink-300">👧 ${isEn ? 'Girls' : 'หญิง'}</span>`;
+      } else {
+        genderBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-300">👥 ${isEn ? 'Mixed / Any' : 'ผสม / ไม่จำกัดเพศ'}</span>`;
+      }
+
+      const cardBorderClass = isOddInGroup ? meta.cardOddBorder : meta.cardEvenBorder;
+      const cardHeaderClass = isOddInGroup ? meta.cardOddHeader : meta.cardEvenHeader;
+      const codeBadgeClass = isOddInGroup ? meta.codeBadgeOdd : meta.codeBadgeEven;
       const hasCustomSlots = ev.slotsConfig && Array.isArray(ev.slotsConfig);
 
-      html += `
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden transition hover:shadow-md">
+      sectionsHtml += `
+        <div class="rounded-2xl ${cardBorderClass} shadow-xs overflow-hidden transition hover:shadow-md">
           <!-- Card Header -->
-          <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="p-4 sm:p-5 ${cardHeaderClass} flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-[#0B1E36] text-white">${ev.code}</span>
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">${ev.categoryLabel}</span>
-                <span class="text-slate-300">•</span>
-                <span class="text-xs font-semibold text-slate-600 flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5 text-slate-400 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  ${ev.time} (${isEn ? 'Call' : 'รายงานตัว'}: ${ev.callTime})
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-black ${codeBadgeClass} shadow-2xs">${ev.code}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/90 text-slate-800 border border-slate-300">
+                  ${isEn ? `G${ev.minGrade}` + (ev.maxGrade !== ev.minGrade ? `–G${ev.maxGrade}` : '') : `ป.${ev.minGrade}` + (ev.maxGrade !== ev.minGrade ? `–ป.${ev.maxGrade}` : '')}
                 </span>
-                <span class="text-slate-300">•</span>
-                <span class="text-xs text-slate-500">${ev.location}</span>
+                ${genderBadge}
+                ${ev.recommendedClass ? `
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">
+                    🏫 ${ev.recommendedClass}
+                  </span>
+                ` : ''}
+                <span class="text-slate-400">•</span>
+                <span class="text-xs font-semibold text-slate-700 flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-slate-500 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  ${ev.time} (${isEn ? 'Call' : 'รายงานตัว'}: <strong class="text-rose-700">${ev.callTime}</strong>)
+                </span>
               </div>
-              <h4 class="text-lg font-black text-[#0B1E36] font-royal">
+              <h4 class="text-base sm:text-lg font-black text-[#0B1E36] font-royal pt-0.5">
                 ${isEn ? ev.titleEn : ev.title}
               </h4>
             </div>
@@ -896,21 +1172,21 @@ function renderEventRegistrationView() {
           </div>
 
           <!-- Rules & Medals Directives Banner -->
-          <div class="px-4 py-3 bg-amber-50/30 border-b border-slate-100 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="px-4 py-2.5 ${meta.rulesBar} text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="space-y-0.5">
-              <div><strong class="text-amber-800">${isEn ? 'Rules:' : 'กติกา:'}</strong> ${isEn && ev.rulesEn ? ev.rulesEn : ev.rules}</div>
-              <div><strong class="text-amber-800">${isEn ? 'Medals:' : 'เหรียญรางวัล:'}</strong> ${isEn && ev.medalsEn ? ev.medalsEn : ev.medals}</div>
+              <div><strong>${isEn ? 'Rules:' : 'กติกา:'}</strong> ${isEn && ev.rulesEn ? ev.rulesEn : ev.rules}</div>
+              <div><strong>${isEn ? 'Medals:' : 'เหรียญรางวัล:'}</strong> ${isEn && ev.medalsEn ? ev.medalsEn : ev.medals}</div>
             </div>
-            <div class="text-[11px] text-slate-500 shrink-0 font-medium">
-              ${isEn ? 'Locked Quota:' : 'ล็อกโควตา:'} <strong class="text-slate-800 font-mono">${ev.quota} ${isEn ? 'Athletes' : 'คนต่อสี'}</strong>
+            <div class="text-[11px] shrink-0 font-bold bg-white/80 px-2.5 py-1 rounded-lg border border-slate-200/80">
+              ${isEn ? 'Locked Quota:' : 'ล็อกโควตา:'} <strong class="text-[#0B1E36] font-mono">${ev.quota} ${isEn ? 'Athletes' : 'คนต่อสี'}</strong>
             </div>
           </div>
 
           <!-- Slots Roster Grid -->
-          <div class="p-4 sm:p-5">
+          <div class="p-4 sm:p-5 bg-white">
             <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center justify-between">
               <span>${isEn ? 'Athlete Squad Slots (Exact Locked Count)' : 'ช่องใส่รายชื่อนักกีฬา (ตามจำนวนโควตาที่กำหนด)'}:</span>
-              <span class="text-[11px] font-mono text-slate-400">${assigned.length} / ${ev.quota} filled</span>
+              <span class="text-[11px] font-mono font-bold text-slate-600">${assigned.length} / ${ev.quota} filled</span>
             </div>
 
             <!-- Grid of Slots -->
@@ -928,16 +1204,16 @@ function renderEventRegistrationView() {
           const warnings = getStudentSlotWarnings(student, ev, slotIdx);
           const hasWarning = warnings.length > 0;
 
-          html += `
-            <div class="rounded-xl p-3 border transition flex flex-col justify-between space-y-2 ${
+          sectionsHtml += `
+            <div class="rounded-xl p-3 border-2 transition flex flex-col justify-between space-y-2 ${
               hasWarning 
-                ? 'border-rose-400 bg-rose-50/60 shadow-2xs' 
-                : 'border-emerald-200 bg-emerald-50/30 shadow-2xs'
+                ? 'border-rose-400 bg-rose-50/70 shadow-2xs' 
+                : 'border-emerald-300 bg-emerald-50/40 shadow-2xs'
             }">
               <div class="space-y-1">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
-                    hasWarning ? 'bg-rose-200 text-rose-900' : 'bg-emerald-100 text-emerald-800'
+                    hasWarning ? 'bg-rose-200 text-rose-900' : 'bg-emerald-200/80 text-emerald-900'
                   }">
                     ${slotLabel}
                   </span>
@@ -979,7 +1255,7 @@ function renderEventRegistrationView() {
               <div class="pt-2 border-t border-slate-200/60 flex items-center justify-end gap-1.5">
                 <button 
                   onclick="removeStudentFromEventPrompt(${student.id}, '${ev.code}')"
-                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-100 transition flex items-center gap-1"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-100 transition flex items-center gap-1 cursor-pointer"
                   title="${isEn ? 'Remove student from this slot' : 'ปลดนักเรียนออกจากช่องนี้'}"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -990,18 +1266,18 @@ function renderEventRegistrationView() {
           `;
         } else {
           // Slot is EMPTY -> Render Open Slot with + Select Student button
-          html += `
-            <div class="rounded-xl p-3 border-2 border-dashed border-slate-200 hover:border-amber-400 bg-slate-50/40 hover:bg-amber-50/20 transition flex flex-col justify-between space-y-3">
+          sectionsHtml += `
+            <div class="rounded-xl p-3 border-2 border-dashed border-slate-300 hover:border-amber-500 bg-slate-50/50 hover:bg-amber-50/30 transition flex flex-col justify-between space-y-3">
               <div class="space-y-1">
                 <div class="flex items-center justify-between">
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded font-mono bg-slate-200 text-slate-700">
                     ${slotLabel}
                   </span>
-                  <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                  <span class="text-[10px] font-semibold text-amber-800 bg-amber-100/80 border border-amber-300 px-2 py-0.5 rounded">
                     ${isEn ? 'Empty' : 'ว่าง'}
                   </span>
                 </div>
-                <div class="text-xs text-slate-400 pt-1 italic">
+                <div class="text-xs text-slate-500 pt-1 italic">
                   ${slotConfig && slotConfig.role ? slotConfig.role : (isEn ? 'Click below to assign an athlete' : 'คลิกปุ่มด้านล่างเพื่อเลือกนักเรียนลงช่องนี้')}
                 </div>
               </div>
@@ -1009,7 +1285,7 @@ function renderEventRegistrationView() {
               <div>
                 <button 
                   onclick="openAddStudentToEventModal('${ev.code}', ${slotIdx})"
-                  class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-[#0B1E36] hover:bg-[#162F52] text-white transition shadow-xs flex items-center justify-center gap-1.5"
+                  class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-[#0B1E36] hover:bg-[#162F52] text-white transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                   <span>${isEn ? '+ Select Athlete' : '+ เลือกนักเรียนลงช่องนี้'}</span>
@@ -1024,14 +1300,14 @@ function renderEventRegistrationView() {
       if (assigned.length > ev.quota) {
         for (let extraIdx = ev.quota; extraIdx < assigned.length; extraIdx++) {
           const stExtra = assigned[extraIdx];
-          html += `
+          sectionsHtml += `
             <div class="rounded-xl p-3 border-2 border-rose-300 bg-rose-50/80 shadow-2xs flex flex-col justify-between space-y-2 col-span-full">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-rose-800">⚠️ รายชื่อเกินโควตา (คนที่ ${extraIdx + 1} จากโควตา ${ev.quota} คน)</span>
                 <span class="text-xs font-bold text-slate-800">${stExtra.fullName} (${stExtra.nickname} - ${stExtra.class})</span>
                 <button 
                   onclick="removeStudentFromEventPrompt(${stExtra.id}, '${ev.code}')"
-                  class="px-2.5 py-1 rounded text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition"
+                  class="px-2.5 py-1 rounded text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
                 >
                   ปลดชื่อที่เกินออก
                 </button>
@@ -1041,14 +1317,29 @@ function renderEventRegistrationView() {
         }
       }
 
-      html += `
+      sectionsHtml += `
             </div>
           </div>
         </div>
       `;
     });
 
-    html += `</div>`;
+    sectionsHtml += `
+        </div>
+      </div>
+    `;
+  });
+
+  sectionsHtml += `</div>`;
+
+  if (totalMatchedEvents === 0) {
+    html += `
+      <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-400 text-xs">
+        ${isEn ? 'No competition events found matching your search.' : 'ไม่พบรายการแข่งขันที่ตรงกับเงื่อนไขการค้นหา'}
+      </div>
+    `;
+  } else {
+    html += sectionsHtml;
   }
 
   container.innerHTML = html;
