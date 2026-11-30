@@ -1,0 +1,33 @@
+{
+  "name": "TWS Sports Day 2026: Kingdom Games",
+  "short_name": "TWS Sports",
+  "description": "Techawit School Primary Sports Day 2026: The Kingdom Games Portal",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B1E36",
+  "theme_color": "#0B1E36",
+  "icons": [
+    {
+      "src": "assets/images/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/images/app-icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
