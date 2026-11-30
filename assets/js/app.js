@@ -129,13 +129,10 @@ async function fetchCloudRegistrations() {
       // Reset backoff upon healthy response
       syncBackoffMs = 25000;
 
-      const dataStr = JSON.stringify(json.data);
-      if (dataStr === lastCloudDataHash) {
-        // No server change; skip unnecessary DOM updates
-        scheduleNextPoll();
-        return;
+      // Update Real-Time Visitor Presence & Global Total Views from shared cloud payload
+      if (typeof processCloudPresenceData === 'function') {
+        processCloudPresenceData(json.data, json.timestamp);
       }
-      lastCloudDataHash = dataStr;
 
       let changed = false;
       APP_STATE.students.forEach(s => {
@@ -2986,12 +2983,82 @@ function filterByKingdomAndSwitch(color) {
 }
 
 // ==========================================
-// VISITOR ANALYTICS & LIVE PRESENCE TRACKER
+// REAL-TIME MULTI-DEVICE & MULTI-TAB VISITOR PRESENCE & GLOBAL VIEWS ENGINE
 // ==========================================
 const VISITOR_VIEWS_STORAGE_KEY = 'tws_sports_day_2026_total_views_cache';
 const VISITOR_SESSION_TRACKED_KEY = 'tws_sports_day_2026_session_counted';
+const VISITOR_DEVICE_ID_KEY = 'tws_sports_day_2026_device_id';
+const VISITOR_LOCAL_TABS_KEY = 'tws_sports_day_2026_active_tabs';
 
-async function initVisitorAnalytics() {
+const CURRENT_TAB_ID = 'tab_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
+let CURRENT_DEVICE_ID = '';
+let CLOUD_SERVER_TIME_OFFSET = 0;
+let REMOTE_DEVICES_ONLINE_COUNT = 0;
+let LIVE_TOTAL_VIEWS = 1;
+let HAS_INCREMENTED_CLOUD_VIEWS = false;
+let presenceBroadcastChannel = null;
+
+function getOrCreateDeviceId() {
+  if (CURRENT_DEVICE_ID) return CURRENT_DEVICE_ID;
+  try {
+    let id = localStorage.getItem(VISITOR_DEVICE_ID_KEY);
+    if (!id) {
+      id = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      localStorage.setItem(VISITOR_DEVICE_ID_KEY, id);
+    }
+    CURRENT_DEVICE_ID = id;
+  } catch (e) {
+    CURRENT_DEVICE_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
+  }
+  return CURRENT_DEVICE_ID;
+}
+
+function getServerNow() {
+  return Date.now() + CLOUD_SERVER_TIME_OFFSET;
+}
+
+// Track active tabs in the same browser profile in real-time (<50ms latency)
+function heartbeatLocalTab(isLeaving = false) {
+  const now = Date.now();
+  let map = {};
+  try {
+    const raw = localStorage.getItem(VISITOR_LOCAL_TABS_KEY);
+    if (raw) map = JSON.parse(raw) || {};
+  } catch (e) {
+    map = {};
+  }
+
+  if (isLeaving) {
+    delete map[CURRENT_TAB_ID];
+  } else {
+    map[CURRENT_TAB_ID] = now;
+  }
+
+  // Prune any stale local tab older than 12 seconds
+  Object.keys(map).forEach(tid => {
+    if (now - map[tid] > 12000) {
+      delete map[tid];
+    }
+  });
+
+  try {
+    localStorage.setItem(VISITOR_LOCAL_TABS_KEY, JSON.stringify(map));
+  } catch (e) {}
+
+  const count = Object.keys(map).length;
+  return isLeaving ? count : Math.max(1, count);
+}
+
+function getLocalActiveTabCount() {
+  return heartbeatLocalTab(false);
+}
+
+function updateVisitorUI(views, online) {
+  const safeViews = Math.max(1, Number(views) || 1);
+  const safeOnline = Math.max(1, Number(online) || 1);
+  const formattedViews = safeViews.toLocaleString('th-TH');
+  const formattedOnline = safeOnline.toLocaleString('th-TH');
+
   const elOnlineNow = document.getElementById('tracker-online-now');
   const elTotalViews = document.getElementById('tracker-total-views');
   const elCardOnline = document.getElementById('card-tracker-online');
@@ -2999,61 +3066,222 @@ async function initVisitorAnalytics() {
   const elFooterOnline = document.getElementById('footer-tracker-online');
   const elFooterViews = document.getElementById('footer-tracker-views');
 
-  // 1. Initial Local Cache Fallback (Zero baseline)
-  let cachedViews = parseInt(localStorage.getItem(VISITOR_VIEWS_STORAGE_KEY) || '1', 10);
-  
-  // Count session visit once per browser session
-  const hasVisitedThisSession = sessionStorage.getItem(VISITOR_SESSION_TRACKED_KEY);
-  if (!hasVisitedThisSession) {
-    cachedViews += 1;
-    localStorage.setItem(VISITOR_VIEWS_STORAGE_KEY, cachedViews.toString());
-    sessionStorage.setItem(VISITOR_SESSION_TRACKED_KEY, 'true');
+  if (elTotalViews) elTotalViews.textContent = formattedViews;
+  if (elOnlineNow) elOnlineNow.textContent = formattedOnline;
+
+  if (elCardViews) elCardViews.textContent = `${formattedViews} ครั้ง`;
+  if (elCardOnline) elCardOnline.textContent = `${formattedOnline} คน`;
+
+  if (elFooterViews) elFooterViews.textContent = formattedViews;
+  if (elFooterOnline) elFooterOnline.textContent = formattedOnline;
+}
+
+function refreshCombinedOnlineUI() {
+  const localTabs = getLocalActiveTabCount();
+  const totalOnline = Math.max(1, localTabs + REMOTE_DEVICES_ONLINE_COUNT);
+  updateVisitorUI(LIVE_TOTAL_VIEWS, totalOnline);
+}
+
+// Process cloud data dictionary to count all active devices + global total views
+function processCloudPresenceData(cloudData, serverTimestamp) {
+  if (!cloudData || typeof cloudData !== 'object') return;
+
+  if (serverTimestamp) {
+    const srvMs = new Date(serverTimestamp).getTime();
+    if (!isNaN(srvMs)) {
+      CLOUD_SERVER_TIME_OFFSET = srvMs - Date.now();
+    }
   }
 
-  // Update UI with real baseline numbers
-  updateVisitorUI(cachedViews, 1);
+  const devId = getOrCreateDeviceId();
+  const myKey = '_p_' + devId;
+  const nowServer = getServerNow();
 
-  // 2. Fetch or Increment Real-Time Global Counter from Cloud API
-  try {
-    const NAMESPACE = 'tws-sports-day-2026-prod-audit';
-    const KEY = 'verified_page_views';
-    
-    // We increment on new session, otherwise just get current value
-    const action = hasVisitedThisSession ? 'get' : 'hit';
-    const apiUrl = `https://api.counterapi.dev/v1/${NAMESPACE}/${KEY}/${action}`;
-    
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-    const res = await fetch(apiUrl, { signal: controller.signal });
-    clearTimeout(timeoutId);
-
-    if (res.ok) {
-      const json = await res.json();
-      if (json && typeof json.count === 'number') {
-        const liveCount = json.count; // 100% Real API counter without synthetic offset
-        localStorage.setItem(VISITOR_VIEWS_STORAGE_KEY, liveCount.toString());
-        updateVisitorUI(liveCount, 1);
+  // 1. Count remote active devices (heartbeat within last 50 seconds)
+  let remoteCount = 0;
+  Object.keys(cloudData).forEach(key => {
+    if (key.startsWith('_p_') && key !== myKey) {
+      const val = cloudData[key];
+      if (Array.isArray(val) && val.length >= 1) {
+        const lastSeen = Number(val[0]) || 0;
+        const deviceTabs = Math.max(1, Math.min(10, Number(val[1]) || 1));
+        // Active if heartbeat was within the last 50 seconds
+        if (lastSeen > 0 && Math.abs(nowServer - lastSeen) <= 50000) {
+          remoteCount += deviceTabs;
+        }
       }
     }
-  } catch (err) {
-    // Offline or network safeguard
+  });
+  REMOTE_DEVICES_ONLINE_COUNT = remoteCount;
+
+  // 2. Sync & Increment Global Total Views
+  const cloudViewsArr = cloudData['_total_views'];
+  const cloudViews = (Array.isArray(cloudViewsArr) && cloudViewsArr.length > 0)
+    ? (Number(cloudViewsArr[0]) || 0)
+    : 0;
+
+  const hasVisitedThisSession = sessionStorage.getItem(VISITOR_SESSION_TRACKED_KEY);
+  if (!hasVisitedThisSession && !HAS_INCREMENTED_CLOUD_VIEWS) {
+    HAS_INCREMENTED_CLOUD_VIEWS = true;
+    sessionStorage.setItem(VISITOR_SESSION_TRACKED_KEY, 'true');
+    LIVE_TOTAL_VIEWS = Math.max(cloudViews, LIVE_TOTAL_VIEWS) + 1;
+    try {
+      localStorage.setItem(VISITOR_VIEWS_STORAGE_KEY, LIVE_TOTAL_VIEWS.toString());
+    } catch (e) {}
+
+    // Push incremented global view count to Cloud
+    if (CLOUD_API_URL) {
+      fetch(CLOUD_API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'update',
+          studentId: '_total_views',
+          events: [LIVE_TOTAL_VIEWS]
+        })
+      }).catch(() => {});
+    }
+  } else if (cloudViews > LIVE_TOTAL_VIEWS) {
+    LIVE_TOTAL_VIEWS = cloudViews;
+    try {
+      localStorage.setItem(VISITOR_VIEWS_STORAGE_KEY, LIVE_TOTAL_VIEWS.toString());
+    } catch (e) {}
   }
 
-  function updateVisitorUI(views, online) {
-    const formattedViews = Number(views).toLocaleString('th-TH');
-    const formattedOnline = Number(online).toLocaleString('th-TH');
-
-    if (elTotalViews) elTotalViews.textContent = formattedViews;
-    if (elOnlineNow) elOnlineNow.textContent = formattedOnline;
-
-    if (elCardViews) elCardViews.textContent = `${formattedViews} ครั้ง`;
-    if (elCardOnline) elCardOnline.textContent = `${formattedOnline} คน`;
-
-    if (elFooterViews) elFooterViews.textContent = formattedViews;
-    if (elFooterOnline) elFooterOnline.textContent = formattedOnline;
-  }
+  refreshCombinedOnlineUI();
 }
+
+// Send this device's active heartbeat to Google Apps Script Cloud API
+async function pushCloudPresenceHeartbeat(isLeavingDevice = false) {
+  if (!CLOUD_API_URL) return;
+  const devId = getOrCreateDeviceId();
+  const localTabs = isLeavingDevice ? 0 : getLocalActiveTabCount();
+  const payload = JSON.stringify({
+    action: 'update',
+    studentId: '_p_' + devId,
+    events: isLeavingDevice ? [0, 0] : [getServerNow(), localTabs]
+  });
+
+  try {
+    if (isLeavingDevice && navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
+      navigator.sendBeacon(CLOUD_API_URL, blob);
+      return;
+    }
+    await fetch(CLOUD_API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      keepalive: isLeavingDevice,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: payload
+    });
+  } catch (e) {}
+}
+
+// Poll cloud specifically for real-time presence updates
+async function pollCloudPresenceNow() {
+  if (!CLOUD_API_URL) return;
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const res = await fetch(CLOUD_API_URL, { signal: controller.signal, cache: 'no-store' });
+    clearTimeout(timeoutId);
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.status === 'success' && json.data) {
+        processCloudPresenceData(json.data, json.timestamp);
+      }
+    }
+  } catch (e) {}
+}
+
+async function initVisitorAnalytics() {
+  getOrCreateDeviceId();
+
+  // 1. Load cached total views baseline
+  try {
+    const storedViews = parseInt(localStorage.getItem(VISITOR_VIEWS_STORAGE_KEY) || '15', 10);
+    LIVE_TOTAL_VIEWS = isNaN(storedViews) ? 15 : Math.max(1, storedViews);
+  } catch (e) {
+    LIVE_TOTAL_VIEWS = 15;
+  }
+
+  // 2. Register current tab immediately & render initial count
+  heartbeatLocalTab(false);
+  refreshCombinedOnlineUI();
+
+  // 3. Setup BroadcastChannel & storage event listener for instant (<50ms) multi-tab sync
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
+      presenceBroadcastChannel = new BroadcastChannel('tws_live_presence_v1');
+      presenceBroadcastChannel.onmessage = (ev) => {
+        if (ev.data && (ev.data.type === 'tab_join' || ev.data.type === 'tab_leave' || ev.data.type === 'tab_ping')) {
+          refreshCombinedOnlineUI();
+        }
+      };
+      presenceBroadcastChannel.postMessage({ type: 'tab_join', tabId: CURRENT_TAB_ID });
+    } catch (e) {}
+  }
+
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === VISITOR_LOCAL_TABS_KEY || ev.key === VISITOR_VIEWS_STORAGE_KEY) {
+      if (ev.key === VISITOR_VIEWS_STORAGE_KEY && ev.newValue) {
+        const v = parseInt(ev.newValue, 10);
+        if (!isNaN(v) && v > LIVE_TOTAL_VIEWS) LIVE_TOTAL_VIEWS = v;
+      }
+      refreshCombinedOnlineUI();
+    }
+  });
+
+  // 4. Local tab keepalive every 4 seconds
+  setInterval(() => {
+    heartbeatLocalTab(false);
+    refreshCombinedOnlineUI();
+  }, 4000);
+
+  // 5. Initial Cloud Sync: Fetch server clock + views, then push our device heartbeat, then re-verify
+  await pollCloudPresenceNow();
+  await pushCloudPresenceHeartbeat(false);
+  setTimeout(pollCloudPresenceNow, 2500);
+
+  // 6. Continuous Real-Time Cloud Presence Loop (every 12 seconds)
+  setInterval(async () => {
+    if (document.visibilityState !== 'hidden') {
+      await pushCloudPresenceHeartbeat(false);
+      await pollCloudPresenceNow();
+    }
+  }, 12000);
+
+  // When tab regains focus/visibility, immediately refresh presence
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      heartbeatLocalTab(false);
+      refreshCombinedOnlineUI();
+      pushCloudPresenceHeartbeat(false);
+      pollCloudPresenceNow();
+    }
+  });
+
+  // 7. Clean up on tab close / navigation away
+  const handleTabExit = () => {
+    const remainingLocalTabs = heartbeatLocalTab(true);
+    if (presenceBroadcastChannel) {
+      try {
+        presenceBroadcastChannel.postMessage({ type: 'tab_leave', tabId: CURRENT_TAB_ID });
+      } catch (e) {}
+    }
+    if (remainingLocalTabs <= 0) {
+      pushCloudPresenceHeartbeat(true);
+    } else {
+      pushCloudPresenceHeartbeat(false);
+    }
+  };
+
+  window.addEventListener('pagehide', handleTabExit);
+  window.addEventListener('beforeunload', handleTabExit);
+}
+
 
 
 
