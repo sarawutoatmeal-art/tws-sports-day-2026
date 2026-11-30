@@ -26,7 +26,7 @@ const TWS_I18N = {
     "nav_print": "พิมพ์เอกสาร",
     "nav_duties": "หน้าที่ครู",
     "nav_kingdoms": "4 อาณาจักร",
-    "nav_all_menus": "เมนูทั้งหมด",
+    "nav_all_menus": "เมนูเลือกหน้า",
     "nav_scroll_hint": "เลื่อน",
 
     // Event Registration View
@@ -282,6 +282,9 @@ function setLanguage(lang) {
 
   // Update Language Switcher Button UI
   updateLangToggleUI();
+  if (typeof updateActiveTabLabel === 'function' && typeof APP_STATE !== 'undefined') {
+    updateActiveTabLabel(APP_STATE.activeTab || 'schedule');
+  }
 
   // Re-render dynamic views
   if (typeof renderAllViews === 'function') renderAllViews();

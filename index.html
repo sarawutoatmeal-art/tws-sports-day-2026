@@ -193,210 +193,42 @@
     </div>
   </header>
 
-  <!-- Navigation Tabs Bar (Frosted Glass Sticky Header) -->
-  <div class="border-t border-b border-[rgba(0,0,0,0.08)] frosted-glass-nav sticky top-0 z-40 shadow-xs no-print">
-    <div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-2">
-        
-        <!-- Left Arrow Scroll Button -->
+  <!-- Sticky 3-Lines Hamburger Navigation Bar & Slide-Down Menu Drawer -->
+  <div class="border-t border-b border-[rgba(0,0,0,0.08)] frosted-glass-nav sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+      
+      <!-- Left: 3-Lines Menu Toggle Button + Active Page Indicator -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <button 
-          id="nav-scroll-left" 
-          onclick="scrollNavTabs('left')" 
-          class="shrink-0 w-8 h-8 rounded-full bg-white text-slate-700 hover:text-[#0B1E36] border border-slate-300 hover:border-slate-400 shadow-xs flex items-center justify-center transition active:scale-90"
-          title="เลื่อนไปทางซ้าย (Scroll Left)"
-          aria-label="Scroll Tabs Left"
+          id="btn-all-menus-toggle" 
+          onclick="toggleAllMenusDropdown()" 
+          class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0B1E36] hover:bg-[#162F52] text-white border-2 border-[#C59A3F] shadow-sm transition active:scale-95 cursor-pointer shrink-0"
+          title="กดปุ่ม 3 ขีดเพื่อเปิดบาร์เลือกหน้าและหัวข้อข้อมูลทั้งหมด"
+          aria-expanded="false"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+          <svg id="icon-hamburger-bars" class="w-5 h-5 text-[#C59A3F] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span class="font-bold tracking-wide" data-i18n="nav_all_menus">เมนูเลือกหน้า</span>
+          <svg id="icon-menu-chevron" class="w-4 h-4 text-[#C59A3F] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
         </button>
 
-        <!-- Scrollable Tabs Container with Edge Gradients -->
-        <div class="relative flex-1 overflow-hidden min-w-0">
-          <nav id="main-nav-tabs" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-2 no-scrollbar scroll-smooth" aria-label="Main Navigation">
-            
-            <button data-tab-target="schedule" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold border transition whitespace-nowrap bg-[#0B1E36] text-white border-[#0B1E36] shadow-xs min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              <span data-i18n="nav_schedule">ตารางแข่งขัน</span>
-            </button>
-
-            <button data-tab-target="event-registration" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 transition whitespace-nowrap min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-              <span data-i18n="nav_event_reg">ลงทะเบียนตามรายการ</span>
-            </button>
-
-            <button data-tab-target="kingdoms" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-              <span data-i18n="nav_kingdoms">4 Kingdoms</span>
-            </button>
-
-            <button data-tab-target="callroom" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
-              <span data-i18n="nav_callroom">Call Room</span>
-            </button>
-
-            <button data-tab-target="scoreboard" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-              <span data-i18n="nav_scoreboard">Scoreboard</span>
-            </button>
-
-            <button data-tab-target="roster" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-              <span data-i18n="nav_roster">ทำเนียบนักเรียน (230)</span>
-            </button>
-
-            <button data-tab-target="duties" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-              <span data-i18n="nav_duties">Duties & Staff</span>
-            </button>
-
-            <button data-tab-target="print" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-              <span data-i18n="nav_print">Print Center</span>
-            </button>
-
-            <button data-tab-target="siblings" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-              <span data-i18n="nav_siblings">Siblings (พี่น้อง)</span>
-            </button>
-
-            <button data-tab-target="registration" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-              <span data-i18n="nav_documents">Document Hub</span>
-            </button>
-
-          </nav>
-
-          <!-- Right Edge Fade Gradient Indicator -->
-          <div id="nav-fade-right" class="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white via-white/70 to-transparent transition-opacity duration-300"></div>
-          <!-- Left Edge Fade Gradient Indicator -->
-          <div id="nav-fade-left" class="pointer-events-none absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-white via-white/70 to-transparent opacity-0 transition-opacity duration-300"></div>
-        </div>
-
-        <!-- Right Arrow Scroll Button with "เลื่อน" hint -->
-        <button 
-          id="nav-scroll-right" 
-          onclick="scrollNavTabs('right')" 
-          class="shrink-0 h-8 px-2 sm:px-2.5 rounded-full bg-white text-slate-700 hover:text-[#0B1E36] border border-slate-300 hover:border-slate-400 shadow-xs flex items-center gap-1 text-xs font-bold transition active:scale-90"
-          title="เลื่อนไปทางขวา (Scroll Right)"
-          aria-label="Scroll Tabs Right"
+        <!-- Current Active Section Badge -->
+        <div 
+          onclick="toggleAllMenusDropdown()" 
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200/90 text-xs sm:text-sm font-bold text-[#0B1E36] truncate cursor-pointer transition"
+          title="หน้าปัจจุบันที่กำลังแสดงผล (คลิกเพื่อเปลี่ยนหน้า)"
         >
-          <span class="hidden md:inline text-[11px] text-[#0B1E36] font-bold" data-i18n="nav_scroll_hint">เลื่อน</span>
-          <svg class="w-4 h-4 text-amber-600 animate-nav-hint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-        </button>
-
-        <!-- "📋 เมนูทั้งหมด ▾" Dropdown Button for instant jump -->
-        <div class="relative shrink-0">
-          <button 
-            id="btn-all-menus-toggle" 
-            onclick="toggleAllMenusDropdown()" 
-            class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold bg-[#0B1E36] hover:bg-[#162F52] text-[#F4E7BD] border border-[#C59A3F]/50 shadow-xs transition active:scale-95"
-            title="คลิกเพื่อดูเมนูทั้งหมดแบบเต็มรายการ (View All Sections)"
-          >
-            <svg class="w-3.5 h-3.5 text-[#C59A3F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-            <span class="hidden sm:inline font-bold" data-i18n="nav_all_menus">เมนูทั้งหมด</span>
-            <svg class="w-3 h-3 text-[#C59A3F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-          </button>
-
-          <!-- Dropdown Popover of All 10 Sections -->
-          <div 
-            id="all-menus-dropdown" 
-            class="hidden absolute right-0 top-full mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-          >
-            <div class="px-2.5 py-2 border-b border-slate-100 flex items-center justify-between text-xs font-bold text-[#0B1E36]">
-              <span class="flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-[#C59A3F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                <span>เลือกหน้าที่ต้องการเข้าชม</span>
-              </span>
-              <button onclick="toggleAllMenusDropdown(false)" class="w-6 h-6 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 text-sm flex items-center justify-center">✕</button>
-            </div>
-            
-            <div class="grid grid-cols-1 gap-1 py-1.5 max-h-[75vh] overflow-y-auto">
-              <button onclick="selectMenuAndClose('schedule')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">ตารางแข่งขัน (Schedule)</div>
-                  <div class="text-[11px] text-slate-400">กำหนดการแข่งขันทั้งวัน 5 ช่วงเวลา</div>
-                </div>
-              </button>
-
-              <button onclick="selectMenuAndClose('event-registration')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">ลงทะเบียนตามรายการ (Slots)</div>
-                  <div class="text-[11px] text-slate-400">กรอกรายชื่อนักกีฬาตามโควตาที่ล็อคไว้</div>
-                </div>
-              </button>
-
-              <button onclick="selectMenuAndClose('kingdoms')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">4 อาณาจักร (4 Kingdoms)</div>
-                  <div class="text-[11px] text-slate-400">ธีมสี แบนเนอร์ และคติพจน์ประจำสี</div>
-                </div>
-              </button>
-
-              <button onclick="selectMenuAndClose('callroom')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">ห้องรายงานตัว (Call Room)</div>
-                  <div class="text-[11px] text-slate-400">เวลารายงานตัวและเช็คนักกีฬา 41 รายการ</div>
-                </div>
-              </button>
-
-              <button onclick="selectMenuAndClose('scoreboard')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">กระดานคะแนนสด (Scoreboard)</div>
-                  <div class="text-[11px] text-slate-400">สรุปเหรียญรางวัลและคะแนนรวม 4 สี</div>
-                </div>
-              </button>
-
-              <button onclick="selectMenuAndClose('roster')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">ทำเนียบนักเรียน (230 Students)</div>
-                  <div class="text-[11px] text-slate-400">ค้นหารายชื่อ จัดการประเภทกีฬาตามตัวเด็ก</div>
-                </div>
-              </button>
-
-              <button onclick="selectMenuAndClose('duties')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">Duties & Staff (หน้าที่ครู)</div>
-                  <div class="text-[11px] text-slate-400">ค้นหาหน้าที่และฝ่ายงานครู 11 ฝ่าย</div>
-                </div>
-              </button>
-
-              <button onclick="selectMenuAndClose('print')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">ศูนย์พิมพ์เอกสาร (Print Center)</div>
-                  <div class="text-[11px] text-slate-400">สั่งพิมพ์เอกสาร A4 และใบบันทึกผล</div>
-                </div>
-              </button>
-
-              <button onclick="selectMenuAndClose('siblings')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">ตรวจสอบพี่น้องอนุบาล (Siblings)</div>
-                  <div class="text-[11px] text-slate-400">เทียบสีเสื้อพี่น้องประถม-อนุบาล</div>
-                </div>
-              </button>
-
-              <button onclick="selectMenuAndClose('registration')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition">
-                <svg class="w-4 h-4 text-teal-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-[#0B1E36]">ศูนย์เอกสาร (Document Hub)</div>
-                  <div class="text-[11px] text-slate-400">ลิงก์ Google Docs & Sheets ทางการ</div>
-                </div>
-              </button>
-            </div>
-          </div>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          <span class="text-slate-500 font-medium hidden md:inline">หน้าปัจจุบัน:</span>
+          <span id="current-active-tab-label" class="text-[#0B1E36] font-extrabold truncate">ตารางแข่งขัน (Schedule)</span>
         </div>
+      </div>
 
-        <!-- Full-Site Language Switcher (Thai / English) -->
+      <!-- Right: Full-Site Language Switcher (Thai / English) -->
+      <div class="flex items-center gap-2 shrink-0">
         <button 
           id="btn-lang-toggle" 
           onclick="toggleLanguage()" 
-          class="shrink-0 ml-1 py-1 px-1 rounded-full hover:scale-105 active:scale-95 transition"
+          class="shrink-0 py-1 px-1 rounded-full hover:scale-105 active:scale-95 transition"
           title="Switch Language (เปลี่ยนภาษาไทย / English)"
         >
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition shadow-xs bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200">
@@ -406,6 +238,133 @@
         </button>
       </div>
     </div>
+
+    <!-- Slide-Down Full-Width Navigation Bar Drawer (Opens when 3-lines button is clicked) -->
+    <div 
+      id="all-menus-dropdown" 
+      class="hidden border-t border-slate-200 bg-white/98 backdrop-blur-xl shadow-2xl transition-all duration-200"
+    >
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#0B1E36]">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#0B1E36] text-[#C59A3F]">☰</span>
+            <span>เลือกหน้าและหัวข้อข้อมูลที่ต้องการไป (10 หมวดหมู่หลัก)</span>
+          </div>
+          <button 
+            onclick="toggleAllMenusDropdown(false)" 
+            class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold transition"
+          >
+            <span>ปิดเมนู</span>
+            <span>✕</span>
+          </button>
+        </div>
+
+        <nav id="main-nav-tabs" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5" aria-label="Main Navigation">
+          
+          <button data-tab-target="schedule" onclick="selectMenuAndClose('schedule')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-[#0B1E36] text-white border-[#0B1E36] shadow-sm">
+            <div class="p-2 rounded-lg bg-sky-500/20 text-sky-400 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_schedule">ตารางแข่งขัน</div>
+              <div class="text-[11px] opacity-75 mt-0.5 leading-tight">กำหนดการแข่งขัน 5 ช่วงเวลา</div>
+            </div>
+          </button>
+
+          <button data-tab-target="event-registration" onclick="selectMenuAndClose('event-registration')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-amber-400 hover:bg-amber-50/40">
+            <div class="p-2 rounded-lg bg-amber-100 text-amber-700 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_event_reg">ลงทะเบียนตามรายการ</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">จัดตัวนักกีฬาตามโควตา</div>
+            </div>
+          </button>
+
+          <button data-tab-target="kingdoms" onclick="selectMenuAndClose('kingdoms')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-purple-400 hover:bg-purple-50/40">
+            <div class="p-2 rounded-lg bg-purple-100 text-purple-700 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_kingdoms">4 อาณาจักร</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">ภาพประจำสี & ครูประจำสี</div>
+            </div>
+          </button>
+
+          <button data-tab-target="callroom" onclick="selectMenuAndClose('callroom')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-rose-400 hover:bg-rose-50/40">
+            <div class="p-2 rounded-lg bg-rose-100 text-rose-700 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_callroom">ห้องรายงานตัว</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">เช็คชื่อนักกีฬา 41 รายการ</div>
+            </div>
+          </button>
+
+          <button data-tab-target="scoreboard" onclick="selectMenuAndClose('scoreboard')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-amber-400 hover:bg-amber-50/40">
+            <div class="p-2 rounded-lg bg-amber-100 text-amber-700 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_scoreboard">กระดานคะแนนสด</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">สรุปเหรียญรางวัล 4 สี</div>
+            </div>
+          </button>
+
+          <button data-tab-target="roster" onclick="selectMenuAndClose('roster')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-blue-400 hover:bg-blue-50/40">
+            <div class="p-2 rounded-lg bg-blue-100 text-blue-700 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_roster">ทำเนียบนักเรียน (230)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">ค้นหาและแก้ไขกีฬารายคน</div>
+            </div>
+          </button>
+
+          <button data-tab-target="duties" onclick="selectMenuAndClose('duties')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40">
+            <div class="p-2 rounded-lg bg-emerald-100 text-emerald-700 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_duties">หน้าที่ครู</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">ตารางเวรและจุดประจำการ</div>
+            </div>
+          </button>
+
+          <button data-tab-target="print" onclick="selectMenuAndClose('print')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-slate-400 hover:bg-slate-50">
+            <div class="p-2 rounded-lg bg-slate-100 text-slate-700 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_print">พิมพ์เอกสาร</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">พิมพ์ใบรายชื่อและสายการแข่ง A4</div>
+            </div>
+          </button>
+
+          <button data-tab-target="siblings" onclick="selectMenuAndClose('siblings')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40">
+            <div class="p-2 rounded-lg bg-indigo-100 text-indigo-700 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_siblings">ตรวจสอบพี่น้อง</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">เทียบสีพี่น้องประถม-อนุบาล</div>
+            </div>
+          </button>
+
+          <button data-tab-target="registration" onclick="selectMenuAndClose('registration')" class="flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-teal-400 hover:bg-teal-50/40">
+            <div class="p-2 rounded-lg bg-teal-100 text-teal-700 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold leading-snug" data-i18n="nav_documents">ศูนย์เอกสาร</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">ลิงก์ Google Sheets ทางการ</div>
+            </div>
+          </button>
+
+        </nav>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Content Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">

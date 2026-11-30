@@ -277,42 +277,24 @@ function initCountdownTimer() {
 }
 
 // Navigation Tabs & Horizontal Scroll Helper
-function scrollNavTabs(direction) {
-  const nav = document.getElementById('main-nav-tabs');
-  if (!nav) return;
-  const scrollAmount = direction === 'left' ? -260 : 260;
-  nav.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-}
-
-function updateNavScrollIndicators() {
-  const nav = document.getElementById('main-nav-tabs');
-  const fadeLeft = document.getElementById('nav-fade-left');
-  const fadeRight = document.getElementById('nav-fade-right');
-  const btnLeft = document.getElementById('nav-scroll-left');
-  if (!nav) return;
-
-  const scrollLeft = nav.scrollLeft;
-  const maxScroll = nav.scrollWidth - nav.clientWidth;
-
-  if (fadeLeft) fadeLeft.style.opacity = scrollLeft > 10 ? '1' : '0';
-  if (fadeRight) fadeRight.style.opacity = scrollLeft < (maxScroll - 10) ? '1' : '0';
-  if (btnLeft) {
-    if (scrollLeft <= 5) {
-      btnLeft.classList.add('opacity-40', 'cursor-not-allowed');
-    } else {
-      btnLeft.classList.remove('opacity-40', 'cursor-not-allowed');
-    }
-  }
-}
-
+// 3-Lines Slide-Down Menu Drawer Controller
 function toggleAllMenusDropdown(forceState) {
   const dropdown = document.getElementById('all-menus-dropdown');
+  const chevron = document.getElementById('icon-menu-chevron');
+  const toggleBtn = document.getElementById('btn-all-menus-toggle');
   if (!dropdown) return;
-  if (typeof forceState === 'boolean') {
-    if (forceState) dropdown.classList.remove('hidden');
-    else dropdown.classList.add('hidden');
+
+  const isCurrentlyHidden = dropdown.classList.contains('hidden');
+  const shouldOpen = (typeof forceState === 'boolean') ? forceState : isCurrentlyHidden;
+
+  if (shouldOpen) {
+    dropdown.classList.remove('hidden');
+    if (chevron) chevron.classList.add('rotate-180');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
   } else {
-    dropdown.classList.toggle('hidden');
+    dropdown.classList.add('hidden');
+    if (chevron) chevron.classList.remove('rotate-180');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
   }
 }
 
@@ -321,30 +303,48 @@ function selectMenuAndClose(tabId) {
   switchTab(tabId);
 }
 
-// Global click outside listener to dismiss all-menus dropdown
+// Global click outside listener to dismiss slide-down menu
 document.addEventListener('click', (e) => {
   const dropdown = document.getElementById('all-menus-dropdown');
   const toggleBtn = document.getElementById('btn-all-menus-toggle');
+  const activeBadge = document.getElementById('current-active-tab-label');
   if (dropdown && !dropdown.classList.contains('hidden')) {
-    if (!dropdown.contains(e.target) && (!toggleBtn || !toggleBtn.contains(e.target))) {
-      dropdown.classList.add('hidden');
+    const clickedInsideDropdown = dropdown.contains(e.target);
+    const clickedToggle = toggleBtn && toggleBtn.contains(e.target);
+    const clickedBadge = activeBadge && activeBadge.parentElement && activeBadge.parentElement.contains(e.target);
+    if (!clickedInsideDropdown && !clickedToggle && !clickedBadge) {
+      toggleAllMenusDropdown(false);
     }
   }
 });
 
-function setupNavigation() {
-  const nav = document.getElementById('main-nav-tabs');
-  if (nav) {
-    nav.addEventListener('scroll', updateNavScrollIndicators, { passive: true });
-    window.addEventListener('resize', updateNavScrollIndicators, { passive: true });
-    setTimeout(updateNavScrollIndicators, 200);
-  }
+const TAB_DISPLAY_NAMES = {
+  'schedule': { th: '⏱️ ตารางแข่งขัน (Schedule)', en: '⏱️ Match Schedule' },
+  'event-registration': { th: '📋 ลงทะเบียนตามรายการ (Slots)', en: '📋 Event Entry (Slots)' },
+  'kingdoms': { th: '👑 4 อาณาจักร (4 Kingdoms)', en: '👑 4 Kingdoms' },
+  'callroom': { th: '📢 ห้องรายงานตัว (Call Room)', en: '📢 Call Room Queue' },
+  'scoreboard': { th: '📊 กระดานคะแนนสด (Scoreboard)', en: '📊 Live Scoreboard' },
+  'roster': { th: '👥 ทำเนียบนักเรียน (230 คน)', en: '👥 Student Roster (230)' },
+  'duties': { th: '🎖️ หน้าที่ครู (Duties & Staff)', en: '🎖️ Teacher Duties' },
+  'print': { th: '🖨️ พิมพ์เอกสาร (Print Center)', en: '🖨️ A4 Print Center' },
+  'siblings': { th: '👨‍👩‍👦 ตรวจสอบพี่น้อง (Siblings)', en: '👨‍👩‍👦 Sibling Audit' },
+  'registration': { th: '📁 ศูนย์เอกสาร (Document Hub)', en: '📁 Document Hub' }
+};
 
+function updateActiveTabLabel(tabId) {
+  const labelEl = document.getElementById('current-active-tab-label');
+  if (!labelEl) return;
+  const isEn = (typeof getLang === 'function' && getLang() === 'en');
+  const info = TAB_DISPLAY_NAMES[tabId] || TAB_DISPLAY_NAMES['schedule'];
+  labelEl.textContent = isEn ? info.en : info.th;
+}
+
+function setupNavigation() {
   const navButtons = document.querySelectorAll('[data-tab-target]');
   navButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.getAttribute('data-tab-target');
-      switchTab(target);
+      selectMenuAndClose(target);
     });
   });
 
@@ -364,21 +364,18 @@ function switchTab(tabId) {
   APP_STATE.activeTab = tabId;
   window.location.hash = tabId;
 
-  // Toggle active tab buttons in School Navy & White Theme (Clean Pill)
+  // Update active page indicator in the sticky top bar
+  updateActiveTabLabel(tabId);
+
+  // Toggle active card styling inside the 3-lines slide-down drawer
   document.querySelectorAll('[data-tab-target]').forEach(btn => {
     const target = btn.getAttribute('data-tab-target');
     if (target === tabId) {
-      btn.className = 'inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold border transition whitespace-nowrap bg-[#0B1E36] text-white border-[#0B1E36] shadow-xs min-h-[38px]';
+      btn.className = 'flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-[#0B1E36] text-white border-[#C59A3F] shadow-md';
     } else {
-      btn.className = 'inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]';
+      btn.className = 'flex items-start gap-3 p-3 rounded-xl text-left border-2 transition cursor-pointer bg-white text-slate-800 border-slate-200 hover:border-[#0B1E36] hover:bg-slate-50';
     }
   });
-
-  // Auto-scroll active tab into center of nav view smoothly
-  const activeBtn = document.querySelector(`[data-tab-target="${tabId}"]`);
-  if (activeBtn) {
-    activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-  }
 
   // Toggle tab sections
   document.querySelectorAll('.tab-content-section').forEach(sec => {
@@ -2764,11 +2761,12 @@ function renderKingdomShowcase() {
       name: 'Amethyst Kingdom',
       thaiName: 'สีม่วง (Amethyst)',
       motto: 'IMAGINATION • WISDOM • UNITY',
-      emblem: 'Mystic Crystal Prism & Floating Citadel',
+      emblem: 'Mystic Silver Unicorn & Floating Crystal Citadel',
       themeColor: 'Amethyst Violet & Celestial Starlight',
-      bgImg: 'assets/images/amethyst-kingdom.jpg',
-      borderClass: 'border-purple-200 hover:border-purple-400',
+      bgImg: 'assets/images/amethyst-kingdom.jpg?v=20261130_2',
+      borderClass: 'border-2 border-purple-300 hover:border-purple-500',
       headerBadge: 'bg-purple-100 text-purple-900 border-purple-300',
+      headerBg: 'bg-gradient-to-r from-purple-50 via-purple-50/40 to-white',
       teachers: [
         { name: 'T.Iris', role: 'Head (หัวหน้าทีม)' },
         { name: 'T.Lorie', role: 'Asst (ผู้ช่วย)' },
@@ -2791,9 +2789,10 @@ function renderKingdomShowcase() {
       motto: 'COURAGE • HONOR • UNITY',
       emblem: 'Golden Lion Rampant & Sunlit Fortress',
       themeColor: 'Crimson & Royal Gold',
-      bgImg: 'assets/images/crimson-empire.jpg',
-      borderClass: 'border-rose-200 hover:border-rose-400',
+      bgImg: 'assets/images/crimson-empire.jpg?v=20261130_2',
+      borderClass: 'border-2 border-rose-300 hover:border-rose-500',
       headerBadge: 'bg-rose-100 text-rose-900 border-rose-300',
+      headerBg: 'bg-gradient-to-r from-rose-50 via-rose-50/40 to-white',
       teachers: [
         { name: 'T.Beam', role: 'Head (หัวหน้าทีม)' },
         { name: 'T.EJ', role: 'Asst (ผู้ช่วย)' },
@@ -2814,11 +2813,12 @@ function renderKingdomShowcase() {
       name: 'Golden Realm',
       thaiName: 'สีเหลือง (Golden)',
       motto: 'HOPE • ENERGY • UNITY',
-      emblem: 'Radiant Sun of Hope & Celestial Palace',
+      emblem: 'Radiant Golden Phoenix & Celestial Palace',
       themeColor: 'Radiant Sun Gold & Ivory',
-      bgImg: 'assets/images/golden-realm.jpg',
-      borderClass: 'border-amber-200 hover:border-amber-400',
+      bgImg: 'assets/images/golden-realm.jpg?v=20261130_2',
+      borderClass: 'border-2 border-amber-300 hover:border-amber-500',
       headerBadge: 'bg-amber-100 text-amber-900 border-amber-300',
+      headerBg: 'bg-gradient-to-r from-amber-50 via-amber-50/40 to-white',
       teachers: [
         { name: 'T.Jib', role: 'Head (หัวหน้าทีม)' },
         { name: 'T.Marky', role: 'Asst (ผู้ช่วย)' },
@@ -2839,11 +2839,12 @@ function renderKingdomShowcase() {
       name: 'Jade Dynasty',
       thaiName: 'สีเขียว (Jade)',
       motto: 'WISDOM • HARMONY • UNITY',
-      emblem: 'Imperial Emerald Dragon & Misty Pagoda',
+      emblem: 'Imperial Emerald Dragon & Misty Jade Palace',
       themeColor: 'Deep Jade & Emerald Waterfall',
-      bgImg: 'assets/images/jade-dynasty.jpg',
-      borderClass: 'border-emerald-200 hover:border-emerald-400',
+      bgImg: 'assets/images/jade-dynasty.jpg?v=20261130_2',
+      borderClass: 'border-2 border-emerald-300 hover:border-emerald-500',
       headerBadge: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+      headerBg: 'bg-gradient-to-r from-emerald-50 via-emerald-50/40 to-white',
       teachers: [
         { name: 'T.Tuk', role: 'Head (หัวหน้าทีม)' },
         { name: 'T.Mike', role: 'Asst (ผู้ช่วย)' },
@@ -2865,9 +2866,9 @@ function renderKingdomShowcase() {
   const homeContainer = document.getElementById('home-kingdoms-cards-grid');
   
   const cardsHtml = kingdoms.map(k => `
-    <div class="rounded-2xl bg-white border ${k.borderClass} overflow-hidden shadow-xs hover:shadow-lg flex flex-col group transition-all duration-300">
-      <!-- Image Poster Container -->
-      <div class="relative h-72 sm:h-80 overflow-hidden bg-slate-100 cursor-pointer" onclick="filterByKingdomAndSwitch('${k.color}')">
+    <div class="rounded-2xl bg-white ${k.borderClass} overflow-hidden shadow-sm hover:shadow-xl flex flex-col group transition-all duration-300">
+      <!-- 16:9 Full Landscape Banner Container (Uncropped so full artwork & golden title are 100% clear) -->
+      <div class="relative w-full aspect-[16/9] overflow-hidden bg-slate-900 cursor-pointer" onclick="filterByKingdomAndSwitch('${k.color}')">
         <img 
           src="${k.bgImg}" 
           alt="${k.name}" 
@@ -2875,18 +2876,21 @@ function renderKingdomShowcase() {
           loading="lazy"
           onerror="this.onerror=null; this.src='assets/images/tws-official-logo.jpg';"
         />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent"></div>
-        <div class="absolute bottom-3 left-3.5 right-3.5">
-          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${k.headerBadge} backdrop-blur-md mb-1">
-            ${k.color} Team • ${k.classes}
-          </span>
-          <h3 class="text-xl sm:text-2xl font-black font-royal text-white tracking-wide drop-shadow-md truncate-1">
+      </div>
+
+      <!-- Clean Title & Team Badge Bar directly under the image -->
+      <div class="px-4 py-3 border-b border-slate-100 ${k.headerBg} flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h3 class="text-base sm:text-lg font-black font-royal text-[#0B1E36] tracking-wide">
             ${k.name}
           </h3>
-          <p class="text-[11px] text-amber-300 font-bold tracking-wider uppercase mt-0.5">
-            ${k.motto}
-          </p>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${k.headerBadge}">
+            ${k.color} • ${k.classes}
+          </span>
         </div>
+        <p class="text-[11px] text-amber-800 font-bold tracking-wider uppercase">
+          ${k.motto}
+        </p>
       </div>
 
       <!-- Card Details & Staff Section -->
