@@ -26,6 +26,8 @@ const TWS_I18N = {
     "nav_print": "พิมพ์เอกสาร",
     "nav_duties": "หน้าที่ครู",
     "nav_kingdoms": "4 อาณาจักร",
+    "nav_all_menus": "เมนูทั้งหมด",
+    "nav_scroll_hint": "เลื่อน",
 
     // Event Registration View
     "reg_title": "ระบบลงทะเบียนตามรายการแข่งขันและโควตาทีม",
@@ -145,6 +147,8 @@ const TWS_I18N = {
     "nav_print": "Print Center",
     "nav_duties": "Teacher Duties",
     "nav_kingdoms": "4 Kingdoms",
+    "nav_all_menus": "All Menus",
+    "nav_scroll_hint": "Scroll",
 
     // Event Registration View
     "reg_title": "Event-First Quota Registration System",

@@ -276,8 +276,70 @@ function initCountdownTimer() {
   setInterval(updateTimer, 1000);
 }
 
-// Navigation Tabs
+// Navigation Tabs & Horizontal Scroll Helper
+function scrollNavTabs(direction) {
+  const nav = document.getElementById('main-nav-tabs');
+  if (!nav) return;
+  const scrollAmount = direction === 'left' ? -260 : 260;
+  nav.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+}
+
+function updateNavScrollIndicators() {
+  const nav = document.getElementById('main-nav-tabs');
+  const fadeLeft = document.getElementById('nav-fade-left');
+  const fadeRight = document.getElementById('nav-fade-right');
+  const btnLeft = document.getElementById('nav-scroll-left');
+  if (!nav) return;
+
+  const scrollLeft = nav.scrollLeft;
+  const maxScroll = nav.scrollWidth - nav.clientWidth;
+
+  if (fadeLeft) fadeLeft.style.opacity = scrollLeft > 10 ? '1' : '0';
+  if (fadeRight) fadeRight.style.opacity = scrollLeft < (maxScroll - 10) ? '1' : '0';
+  if (btnLeft) {
+    if (scrollLeft <= 5) {
+      btnLeft.classList.add('opacity-40', 'cursor-not-allowed');
+    } else {
+      btnLeft.classList.remove('opacity-40', 'cursor-not-allowed');
+    }
+  }
+}
+
+function toggleAllMenusDropdown(forceState) {
+  const dropdown = document.getElementById('all-menus-dropdown');
+  if (!dropdown) return;
+  if (typeof forceState === 'boolean') {
+    if (forceState) dropdown.classList.remove('hidden');
+    else dropdown.classList.add('hidden');
+  } else {
+    dropdown.classList.toggle('hidden');
+  }
+}
+
+function selectMenuAndClose(tabId) {
+  toggleAllMenusDropdown(false);
+  switchTab(tabId);
+}
+
+// Global click outside listener to dismiss all-menus dropdown
+document.addEventListener('click', (e) => {
+  const dropdown = document.getElementById('all-menus-dropdown');
+  const toggleBtn = document.getElementById('btn-all-menus-toggle');
+  if (dropdown && !dropdown.classList.contains('hidden')) {
+    if (!dropdown.contains(e.target) && (!toggleBtn || !toggleBtn.contains(e.target))) {
+      dropdown.classList.add('hidden');
+    }
+  }
+});
+
 function setupNavigation() {
+  const nav = document.getElementById('main-nav-tabs');
+  if (nav) {
+    nav.addEventListener('scroll', updateNavScrollIndicators, { passive: true });
+    window.addEventListener('resize', updateNavScrollIndicators, { passive: true });
+    setTimeout(updateNavScrollIndicators, 200);
+  }
+
   const navButtons = document.querySelectorAll('[data-tab-target]');
   navButtons.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -306,11 +368,17 @@ function switchTab(tabId) {
   document.querySelectorAll('[data-tab-target]').forEach(btn => {
     const target = btn.getAttribute('data-tab-target');
     if (target === tabId) {
-      btn.className = 'inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border transition whitespace-nowrap bg-[#0B1E36] text-white border-[#0B1E36] shadow-xs min-h-[38px]';
+      btn.className = 'inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold border transition whitespace-nowrap bg-[#0B1E36] text-white border-[#0B1E36] shadow-xs min-h-[38px]';
     } else {
       btn.className = 'inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-semibold border border-transparent text-slate-700 hover:text-[#0B1E36] hover:bg-slate-100 transition whitespace-nowrap min-h-[38px]';
     }
   });
+
+  // Auto-scroll active tab into center of nav view smoothly
+  const activeBtn = document.querySelector(`[data-tab-target="${tabId}"]`);
+  if (activeBtn) {
+    activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
 
   // Toggle tab sections
   document.querySelectorAll('.tab-content-section').forEach(sec => {
@@ -2220,27 +2288,49 @@ function renderCallRoomView() {
         `).join('')
       : `<div class="p-3 text-xs text-slate-400 italic bg-white rounded-xl border border-slate-200 text-center">ยังไม่มีรายชื่อนักกีฬาที่ลงทะเบียนในรายการนี้</div>`;
 
+    const isOdd = ((idx + 1) % 2 !== 0);
+    const cardTheme = isOdd ? {
+      container: 'rounded-2xl border-2 border-blue-400 bg-white border-l-[8px] border-l-blue-600 shadow-sm overflow-hidden transition hover:shadow-md hover:border-blue-500',
+      header: 'bg-gradient-to-r from-blue-100/90 via-sky-50 to-white px-4 py-3 border-b-2 border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3',
+      badge: 'bg-blue-600 text-white px-2.5 py-0.5 rounded-md text-xs font-black shadow-2xs',
+      callBox: 'bg-[#0B1E36] text-white text-center min-w-[70px] border border-blue-400',
+      quota: 'bg-blue-100 text-blue-900 border border-blue-300 font-bold',
+      sectionBg: 'p-4 bg-blue-50/25',
+      accentText: 'text-blue-950',
+      tagText: 'รายการคี่ (Odd)'
+    } : {
+      container: 'rounded-2xl border-2 border-amber-400 bg-white border-l-[8px] border-l-amber-500 shadow-sm overflow-hidden transition hover:shadow-md hover:border-amber-500',
+      header: 'bg-gradient-to-r from-amber-100/90 via-yellow-50 to-white px-4 py-3 border-b-2 border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3',
+      badge: 'bg-amber-600 text-white px-2.5 py-0.5 rounded-md text-xs font-black shadow-2xs',
+      callBox: 'bg-[#0B1E36] text-white text-center min-w-[70px] border border-amber-400',
+      quota: 'bg-amber-100 text-amber-900 border border-amber-300 font-bold',
+      sectionBg: 'p-4 bg-amber-50/25',
+      accentText: 'text-amber-950',
+      tagText: 'รายการคู่ (Even)'
+    };
+
     return `
-      <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden transition hover:shadow-md">
+      <div class="${cardTheme.container}">
         <!-- Call Card Header -->
-        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="${cardTheme.header}">
           <div class="flex items-center gap-3">
-            <div class="px-3 py-1.5 rounded-xl bg-[#0B1E36] text-white text-center min-w-[70px]">
+            <div class="px-3 py-1.5 rounded-xl ${cardTheme.callBox}">
               <div class="text-[9px] uppercase font-bold text-slate-300">Call Time</div>
               <div class="text-sm font-black font-mono">${ev.callTime}</div>
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-black uppercase text-amber-800">Event #${idx + 1}</span>
+                <span class="${cardTheme.badge}">Event #${idx + 1}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-white/80 border border-slate-200 text-slate-700 font-mono">${cardTheme.tagText}</span>
                 <span class="text-slate-300">•</span>
                 <span class="text-xs font-bold text-slate-600">Start: ${ev.startTime} – ${ev.endTime} น.</span>
               </div>
-              <h3 class="font-bold text-base text-[#0B1E36] font-royal mt-0.5">${ev.sport} - ${ev.division}</h3>
+              <h3 class="font-bold text-base ${cardTheme.accentText} font-royal mt-1">${ev.sport} - ${ev.division}</h3>
             </div>
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+            <span class="text-xs px-2.5 py-1 rounded-lg ${cardTheme.quota}">
               โควตา: ${ev.quota} คน/สี
             </span>
             ${APP_STATE.isRefereeAuthorized 
@@ -2254,10 +2344,13 @@ function renderCallRoomView() {
         </div>
 
         <!-- Athletes Check-in List -->
-        <div class="p-4 bg-slate-50/40">
-          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between">
-            <span>รายชื่อนักกีฬาที่ต้องรายงานตัว (Call List):</span>
-            <span class="text-slate-400 font-mono">${athletes.length} Athletes</span>
+        <div class="${cardTheme.sectionBg}">
+          <div class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full ${isOdd ? 'bg-blue-600' : 'bg-amber-500'}"></span>
+              <span>รายชื่อนักกีฬาที่ต้องรายงานตัว (Call List):</span>
+            </span>
+            <span class="text-slate-500 font-mono font-bold">${athletes.length} Athletes</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             ${athletesHtml}
@@ -2435,24 +2528,60 @@ function renderScheduleView() {
 
 // Helper to render individual schedule card
 function renderScheduleCard(item, isEn) {
-  let catBadgeColor = 'bg-slate-100 text-slate-700 border-slate-200';
-  let catIcon = window.TWS_ICONS ? TWS_ICONS.clipboard('w-3.5 h-3.5') : '';
+  let theme = {
+    cardBorder: 'border-2 border-slate-300 bg-white border-l-[8px] border-l-slate-400 shadow-sm hover:border-slate-500 hover:shadow-md',
+    badgeColor: 'bg-slate-700 text-white border-slate-800',
+    timeColor: 'text-[#0B1E36]',
+    directivesBg: 'bg-slate-100/80 border-slate-200 text-slate-800',
+    catIcon: window.TWS_ICONS ? TWS_ICONS.clipboard('w-3.5 h-3.5 text-white') : '',
+    catLabel: item.category.toUpperCase()
+  };
 
-  if (item.category === 'ceremony') {
-    catBadgeColor = 'bg-amber-50 text-amber-800 border-amber-200';
-    catIcon = window.TWS_ICONS ? TWS_ICONS.crown('w-3.5 h-3.5') : '';
-  } else if (item.category === 'track') {
-    catBadgeColor = 'bg-blue-50 text-blue-700 border-blue-200';
-    catIcon = window.TWS_ICONS ? TWS_ICONS.runnerTrack('w-3.5 h-3.5') : '';
+  if (item.category === 'track') {
+    theme = {
+      cardBorder: 'border-2 border-blue-400 bg-blue-50/25 border-l-[8px] border-l-blue-600 shadow-sm hover:border-blue-600 hover:shadow-md',
+      badgeColor: 'bg-blue-600 text-white border-blue-700',
+      timeColor: 'text-blue-950',
+      directivesBg: 'bg-blue-100/60 border-blue-200 text-blue-950',
+      catIcon: window.TWS_ICONS ? TWS_ICONS.runnerTrack('w-3.5 h-3.5 text-white') : '',
+      catLabel: isEn ? 'TRACK SPRINT' : 'กรีฑาลู่ / วิ่ง'
+    };
   } else if (item.category === 'court') {
-    catBadgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    catIcon = window.TWS_ICONS ? TWS_ICONS.ball('w-3.5 h-3.5') : '';
+    theme = {
+      cardBorder: 'border-2 border-emerald-400 bg-emerald-50/25 border-l-[8px] border-l-emerald-600 shadow-sm hover:border-emerald-600 hover:shadow-md',
+      badgeColor: 'bg-emerald-600 text-white border-emerald-700',
+      timeColor: 'text-emerald-950',
+      directivesBg: 'bg-emerald-100/60 border-emerald-200 text-emerald-950',
+      catIcon: window.TWS_ICONS ? TWS_ICONS.ball('w-3.5 h-3.5 text-white') : '',
+      catLabel: isEn ? 'BALL & COURT' : 'กีฬาคอร์ต / บอล'
+    };
   } else if (item.category === 'family') {
-    catBadgeColor = 'bg-purple-50 text-purple-700 border-purple-200';
-    catIcon = window.TWS_ICONS ? TWS_ICONS.users('w-3.5 h-3.5') : '';
+    theme = {
+      cardBorder: 'border-2 border-purple-400 bg-purple-50/25 border-l-[8px] border-l-purple-600 shadow-sm hover:border-purple-600 hover:shadow-md',
+      badgeColor: 'bg-purple-600 text-white border-purple-700',
+      timeColor: 'text-purple-950',
+      directivesBg: 'bg-purple-100/60 border-purple-200 text-purple-950',
+      catIcon: window.TWS_ICONS ? TWS_ICONS.users('w-3.5 h-3.5 text-white') : '',
+      catLabel: isEn ? 'FAMILY GAMES' : 'เกมครอบครัว'
+    };
+  } else if (item.category === 'ceremony') {
+    theme = {
+      cardBorder: 'border-2 border-amber-400 bg-amber-50/25 border-l-[8px] border-l-amber-500 shadow-sm hover:border-amber-600 hover:shadow-md',
+      badgeColor: 'bg-amber-600 text-white border-amber-700',
+      timeColor: 'text-amber-950',
+      directivesBg: 'bg-amber-100/60 border-amber-200 text-amber-950',
+      catIcon: window.TWS_ICONS ? TWS_ICONS.crown('w-3.5 h-3.5 text-white') : '',
+      catLabel: isEn ? 'CEREMONY' : 'พิธีการทางการ'
+    };
   } else if (item.category === 'special') {
-    catBadgeColor = 'bg-rose-50 text-rose-700 border-rose-200';
-    catIcon = window.TWS_ICONS ? TWS_ICONS.sparkles('w-3.5 h-3.5') : '';
+    theme = {
+      cardBorder: 'border-2 border-rose-400 bg-rose-50/25 border-l-[8px] border-l-rose-500 shadow-sm hover:border-rose-600 hover:shadow-md',
+      badgeColor: 'bg-rose-600 text-white border-rose-700',
+      timeColor: 'text-rose-950',
+      directivesBg: 'bg-rose-100/60 border-rose-200 text-rose-950',
+      catIcon: window.TWS_ICONS ? TWS_ICONS.sparkles('w-3.5 h-3.5 text-white') : '',
+      catLabel: isEn ? 'SPECIAL MATCH' : 'แมตช์พิเศษ'
+    };
   }
 
   const primaryTitle = isEn ? item.title : item.thaiTitle;
@@ -2461,15 +2590,15 @@ function renderScheduleCard(item, isEn) {
   const isSport = (item.category === 'track' || item.category === 'court');
 
   return `
-    <div class="rounded-2xl bg-white border ${item.highlight ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200'} shadow-xs hover:border-slate-400 hover:shadow-sm transition p-4 sm:p-5">
+    <div class="rounded-2xl transition p-4 sm:p-5 ${theme.cardBorder}">
       <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
         
         <!-- Left: Time & Badges -->
         <div class="lg:w-60 shrink-0 space-y-2">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-base sm:text-lg font-black text-[#0B1E36] font-mono tracking-tight">${item.time} น.</span>
+            <span class="text-base sm:text-lg font-black ${theme.timeColor} font-mono tracking-tight">${item.time} น.</span>
             ${item.eventCode ? `
-              <span class="inline-flex items-center text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono font-bold">
+              <span class="inline-flex items-center text-[11px] px-2 py-0.5 rounded bg-white text-slate-800 border border-slate-300 font-mono font-bold shadow-2xs">
                 ${item.eventCode}
               </span>
             ` : ''}
@@ -2477,7 +2606,7 @@ function renderScheduleCard(item, isEn) {
 
           <!-- Prominent Call Time Alert Pill -->
           ${hasCallTime ? `
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold font-mono text-xs shadow-2xs">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border-2 border-rose-300 font-bold font-mono text-xs shadow-2xs">
               <svg class="w-3.5 h-3.5 text-rose-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
               <span>Call: ${item.callTime} น. (ก่อน 10 นาที)</span>
             </div>
@@ -2487,12 +2616,12 @@ function renderScheduleCard(item, isEn) {
 
           <!-- Category & Venue -->
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full border ${catBadgeColor} font-semibold">
-              ${catIcon}
-              <span>${item.category.toUpperCase()}</span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full border ${theme.badgeColor} font-bold shadow-2xs">
+              ${theme.catIcon}
+              <span>${theme.catLabel}</span>
             </span>
-            <span class="text-xs text-slate-500 font-mono flex items-center gap-1">
-              ${window.TWS_ICONS ? TWS_ICONS.mapPin('w-3 h-3 text-slate-400') : ''}
+            <span class="text-xs text-slate-600 font-mono flex items-center gap-1">
+              ${window.TWS_ICONS ? TWS_ICONS.mapPin('w-3 h-3 text-slate-500') : ''}
               <span>${item.location}</span>
             </span>
           </div>
@@ -2510,8 +2639,8 @@ function renderScheduleCard(item, isEn) {
 
           <!-- Rules / Quota Directives -->
           ${item.rules ? `
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-start gap-2">
-              <span class="text-amber-700 font-bold shrink-0">${isEn ? 'Rules/Directives:' : 'กติกา/โควตา:'}</span>
+            <div class="p-2.5 rounded-xl ${theme.directivesBg} text-xs flex items-start gap-2">
+              <span class="font-bold shrink-0 ${theme.timeColor}">${isEn ? 'Rules/Directives:' : 'กติกา/โควตา:'}</span>
               <span class="leading-relaxed">${item.rules}</span>
             </div>
           ` : ''}
@@ -2534,7 +2663,7 @@ function renderScheduleCard(item, isEn) {
         </div>
 
         <!-- Right: Action Jump Buttons -->
-        <div class="lg:w-44 shrink-0 flex flex-row lg:flex-col gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+        <div class="lg:w-44 shrink-0 flex flex-row lg:flex-col gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-200">
           ${isSport ? `
             <button 
               onclick="switchTab('callroom')" 
@@ -2553,7 +2682,7 @@ function renderScheduleCard(item, isEn) {
           ` : `
             <button 
               onclick="switchTab('callroom')" 
-              class="flex-1 lg:flex-none inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200 transition"
+              class="flex-1 lg:flex-none inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition shadow-2xs"
             >
               <span>${isEn ? 'Call Schedule' : 'เวลารายงานตัว'} ↗</span>
             </button>
