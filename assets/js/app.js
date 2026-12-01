@@ -2367,7 +2367,7 @@ function renderScheduleView() {
     return;
   }
 
-  const isEn = (typeof TWS_I18N !== 'undefined' && TWS_I18N.getLang && TWS_I18N.getLang() === 'en');
+  const isEn = (typeof getLang === 'function' && getLang() === 'en');
 
   // Render Phase Navigation Pills
   const phasePillsContainer = document.getElementById('schedule-phase-pills');
@@ -2640,7 +2640,7 @@ function renderScheduleCard(item, isEn) {
           ` : ''}
 
           <!-- Medals / Rewards -->
-          <div class="flex flex-wrap items-center gap-4 pt-1">
+          <div class="flex flex-wrap items-center gap-3 pt-1">
             ${item.medals ? `
               <div class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800">
                 ${window.TWS_ICONS ? TWS_ICONS.medal('w-3.5 h-3.5 text-amber-600') : ''}
@@ -2651,6 +2651,14 @@ function renderScheduleCard(item, isEn) {
               <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
                 ${window.TWS_ICONS ? TWS_ICONS.gift('w-3.5 h-3.5 text-emerald-600') : ''}
                 <span>${item.rewards}</span>
+              </div>
+            ` : ''}
+            ${(item.category === 'track' || item.category === 'court' || item.category === 'family' || item.category === 'special') ? `
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300/80 text-[11px] font-bold text-[#0B1E36]">
+                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                <span>${isEn
+                  ? 'Finish → Stage Award immediately • Next event starts non-stop (Continuous marshaling)'
+                  : 'แข่งเสร็จรับรางวัลทันทีบริเวณเวที • รายการถัดไปเริ่มต่อเลย (กรรมการกลางเรียกลงสนามต่อเนื่องไม่หยุด)'}</span>
               </div>
             ` : ''}
           </div>
