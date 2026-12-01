@@ -272,13 +272,71 @@ const TOTAL_MEDALS = {
   overall: 201
 };
 
+// Complete Line-by-Line Master Table of All 41 Activities (From 1st Sprint Race #1 to Final Closing #41)
+// Structure per row: Roll Call -> Activity/Competition -> Awarding
+const MASTER_ALL_ACTIVITIES_TIMELINE = [
+  // Track: 30m Sprint (22 Heats: #1 - #22)
+  { order: 1,  code: "E01", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.1 ชาย (Heat 1)",  titleEn: "30m Sprint — G1 Boys (Heat 1)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 2,  code: "E02", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.1 ชาย (Heat 2)",  titleEn: "30m Sprint — G1 Boys (Heat 2)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 3,  code: "E03", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.1 หญิง (Heat 1)", titleEn: "30m Sprint — G1 Girls (Heat 1)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 4,  code: "E04", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.1 หญิง (Heat 2)", titleEn: "30m Sprint — G1 Girls (Heat 2)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 5,  code: "E05", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.2 ชาย (Heat 1)",  titleEn: "30m Sprint — G2 Boys (Heat 1)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 6,  code: "E06", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.2 ชาย (Heat 2)",  titleEn: "30m Sprint — G2 Boys (Heat 2)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 7,  code: "E07", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.2 หญิง (Heat 1)", titleEn: "30m Sprint — G2 Girls (Heat 1)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 8,  code: "E08", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.2 หญิง (Heat 2)", titleEn: "30m Sprint — G2 Girls (Heat 2)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 9,  code: "E09", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.3 ชาย (Heat 1)",  titleEn: "30m Sprint — G3 Boys (Heat 1)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 10, code: "E10", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.3 ชาย (Heat 2)",  titleEn: "30m Sprint — G3 Boys (Heat 2)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 11, code: "E11", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.3 หญิง (Heat 1)", titleEn: "30m Sprint — G3 Girls (Heat 1)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 12, code: "E12", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.3 หญิง (Heat 2)", titleEn: "30m Sprint — G3 Girls (Heat 2)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 13, code: "E13", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.4 ชาย (Heat 1)",  titleEn: "30m Sprint — G4 Boys (Heat 1)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 14, code: "E14", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.4 ชาย (Heat 2)",  titleEn: "30m Sprint — G4 Boys (Heat 2)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 15, code: "E15", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.4 หญิง (Heat 1)", titleEn: "30m Sprint — G4 Girls (Heat 1)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 16, code: "E16", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.4 หญิง (Heat 2)", titleEn: "30m Sprint — G4 Girls (Heat 2)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 17, code: "E17", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.5 ชาย (Heat 1)",  titleEn: "30m Sprint — G5 Boys (Heat 1)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 18, code: "E18", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.5 ชาย (Heat 2)",  titleEn: "30m Sprint — G5 Boys (Heat 2)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 19, code: "E19", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.5 หญิง (Heat 1)", titleEn: "30m Sprint — G5 Girls (Heat 1)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 20, code: "E20", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.5 หญิง (Heat 2)", titleEn: "30m Sprint — G5 Girls (Heat 2)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 21, code: "E21", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.6 ชาย (Heat 1)",  titleEn: "30m Sprint — G6 Boys (Heat 1)",  venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 22, code: "E22", phase: "2", category: "sprint",  rollCall: "08:50", time: "09:00 – 09:45", titleTh: "วิ่ง 30 เมตร ป.6 หญิง (Heat 1)", titleEn: "30m Sprint — G6 Girls (Heat 1)", venue: "ลู่วิ่งหลัก (Track)", quota: "1 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+
+  // Track: 6x30m Shuttle Relays (4 Events: #23 - #26)
+  { order: 23, code: "E23", phase: "2", category: "relay",   rollCall: "09:35", time: "09:45 – 10:00", titleTh: "วิ่งผลัด 6×30 ม. รุ่นเล็ก ชาย (ป.1–ป.3)",   titleEn: "6×30m Shuttle Relay — G1–G3 Boys",  venue: "ลู่วิ่งหลัก (Track)", quota: "6 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 24, code: "E24", phase: "2", category: "relay",   rollCall: "09:35", time: "09:45 – 10:00", titleTh: "วิ่งผลัด 6×30 ม. รุ่นเล็ก หญิง (ป.1–ป.3)",  titleEn: "6×30m Shuttle Relay — G1–G3 Girls", venue: "ลู่วิ่งหลัก (Track)", quota: "6 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 25, code: "E25", phase: "2", category: "relay",   rollCall: "09:35", time: "09:45 – 10:00", titleTh: "วิ่งผลัด 6×30 ม. รุ่นโต ชาย (ป.4–ป.6)",    titleEn: "6×30m Shuttle Relay — G4–G6 Boys",  venue: "ลู่วิ่งหลัก (Track)", quota: "6 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 26, code: "E26", phase: "2", category: "relay",   rollCall: "09:35", time: "09:45 – 10:00", titleTh: "วิ่งผลัด 6×30 ม. รุ่นโต หญิง (ป.4–ป.6)",   titleEn: "6×30m Shuttle Relay — G4–G6 Girls", venue: "ลู่วิ่งหลัก (Track)", quota: "6 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+
+  // Court Sports: Football, Chairball, Basketball (6 Matches: #27 - #32)
+  { order: 27, code: "E27A", phase: "3", category: "court",  rollCall: "09:50", time: "10:00 – 10:08", titleTh: "ฟุตบอลแบ่งเซต ป.3–ป.6 (ชิงอันดับ 3)",       titleEn: "Football Split-Squad (3rd Place Match)",   venue: "สนามโรงยิม (Gym Field)", quota: "9 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 28, code: "E27B", phase: "3", category: "court",  rollCall: "09:50", time: "10:08 – 10:15", titleTh: "ฟุตบอลแบ่งเซต ป.3–ป.6 (ชิงชนะเลิศ)",        titleEn: "Football Split-Squad (Championship Final)", venue: "สนามโรงยิม (Gym Field)", quota: "9 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 29, code: "E28A", phase: "3", category: "court",  rollCall: "10:05", time: "10:15 – 10:25", titleTh: "แชร์บอล ป.1–ป.2 (ชิงอันดับ 3 • สนาม B)",    titleEn: "Primary Chairball G1–G2 (3rd Place • Court B)", venue: "สนาม B (Court B)", quota: "6 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 30, code: "E28B", phase: "3", category: "court",  rollCall: "10:05", time: "10:15 – 10:25", titleTh: "แชร์บอล ป.1–ป.2 (ชิงชนะเลิศ • สนาม A)",     titleEn: "Primary Chairball G1–G2 (Final • Court A)", venue: "สนาม A (Court A)", quota: "6 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 31, code: "E29A", phase: "3", category: "court",  rollCall: "10:15", time: "10:25 – 10:35", titleTh: "บาสเกตบอล 3×3 ป.3–ป.6 (ชิงอันดับ 3 • สนาม B)", titleEn: "Basketball 3×3 Split-Squad (3rd Place • Court B)", venue: "สนาม B (Court B)", quota: "6 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 32, code: "E29B", phase: "3", category: "court",  rollCall: "10:15", time: "10:25 – 10:35", titleTh: "บาสเกตบอล 3×3 ป.3–ป.6 (ชิงชนะเลิศ • สนาม A)",  titleEn: "Basketball 3×3 Split-Squad (Final • Court A)", venue: "สนาม A (Court A)", quota: "6 คน/สี", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+
+  // Family Games (4 Events: #33 - #36)
+  { order: 33, code: "E31", phase: "4", category: "family",  rollCall: "10:25", time: "10:35 – 10:45", titleTh: "เกมครอบครัว: Fastball Throwing (ทั้ง 4 สี)",   titleEn: "Family Game: Fastball Throwing (All 4 Houses)", venue: "สนามกลาง (Central Arena)", quota: "เด็ก 12 + ผปค. 1", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 34, code: "E32", phase: "4", category: "family",  rollCall: "10:35", time: "10:45 – 10:55", titleTh: "เกมครอบครัว: Hula Hoop Relay (ทั้ง 4 สี)",     titleEn: "Family Game: Hula Hoop Relay (All 4 Houses)",   venue: "สนามกลาง (Central Arena)", quota: "เด็ก 6 + ผปค. 6",  awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 35, code: "E33", phase: "4", category: "family",  rollCall: "10:45", time: "10:55 – 11:05", titleTh: "เกมครอบครัว: เดิน 3 ขา รุ่นเล็ก (ป.1–ป.3)",    titleEn: "Family Relay: 3-Legged Race (Junior G1–G3)",    venue: "ลู่วิ่งหลัก (Track)",       quota: "3 คู่/สี",          awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 36, code: "E34", phase: "4", category: "family",  rollCall: "10:55", time: "11:05 – 11:15", titleTh: "เกมครอบครัว: เดิน 3 ขา รุ่นโต (ป.4–ป.6)",     titleEn: "Family Relay: 3-Legged Race (Senior G4–G6)",    venue: "ลู่วิ่งหลัก (Track)",       quota: "3 คู่/สี",          awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+
+  // Special Exhibition Matches (4 Matches: #37 - #40)
+  { order: 37, code: "S01", phase: "4", category: "special", rollCall: "11:05", time: "11:15 – 11:25", titleTh: "แมตช์พิเศษ: แชร์บอล คุณแม่ vs ทีมลูก",         titleEn: "Special Match: Moms vs Kids Chairball",         venue: "สนาม A (Court A)",        quota: "All-Stars", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 38, code: "S02", phase: "4", category: "special", rollCall: "11:15", time: "11:25 – 11:35", titleTh: "แมตช์พิเศษ: ฟุตบอลยักษ์ คุณพ่อ vs ทีมลูก",      titleEn: "Special Match: Dads vs Kids Giant Soccer",      venue: "สนามโรงยิม (Gym Field)",  quota: "All-Stars", awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 39, code: "S03", phase: "4", category: "special", rollCall: "11:25", time: "11:35 – 11:42", titleTh: "แมตช์พิเศษ: วอลเลย์บอลยักษ์ คุณแม่ vs ครูหญิง", titleEn: "Special Match: Moms vs Female Teachers Volley", venue: "สนามวอลเลย์บอล (Volley)", quota: "6 vs 6",    awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+  { order: 40, code: "S04", phase: "4", category: "special", rollCall: "11:25", time: "11:42 – 11:50", titleTh: "แมตช์พิเศษ: วอลเลย์บอลยักษ์ คุณพ่อ vs ครูชาย",  titleEn: "Special Match: Dads vs Male Teachers Volley",   venue: "สนามวอลเลย์บอล (Volley)", quota: "6 vs 6",    awardingTh: "Awarding (เวที)", awardingEn: "Awarding (Stage)" },
+
+  // Closing Ceremony (#41)
+  { order: 41, code: "END", phase: "5", category: "ceremony", rollCall: "11:50", time: "11:55 – 12:15", titleTh: "พิธีปิด และมอบถ้วยรางวัลเกียรติยศรวม 4 สี",     titleEn: "Grand Closing Ceremony & Overall Championship Trophies", venue: "เวทีหลัก (Main Stage)", quota: "ทุกสี", awardingTh: "Trophy Awarding", awardingEn: "Trophy Awarding" }
+];
+
 if (typeof window !== 'undefined') {
   window.SCHEDULE_PHASES = SCHEDULE_PHASES;
   window.EVENT_SCHEDULE = EVENT_SCHEDULE;
   window.MEDAL_STATS = MEDAL_STATS;
   window.TOTAL_MEDALS = TOTAL_MEDALS;
+  window.MASTER_ALL_ACTIVITIES_TIMELINE = MASTER_ALL_ACTIVITIES_TIMELINE;
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { SCHEDULE_PHASES, EVENT_SCHEDULE, MEDAL_STATS, TOTAL_MEDALS };
+  module.exports = { SCHEDULE_PHASES, EVENT_SCHEDULE, MEDAL_STATS, TOTAL_MEDALS, MASTER_ALL_ACTIVITIES_TIMELINE };
 }

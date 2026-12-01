@@ -2358,6 +2358,131 @@ function renderCallRoomView() {
 // ==========================================
 // RENDER OFFICIAL SCHEDULE VIEW (ENHANCED PHASE-BASED)
 // ==========================================
+// Toggle collapse/expand for Master All-41-Events Table
+function toggleMasterAllEventsTable() {
+  const body = document.getElementById('master-all-events-table-body');
+  const txt = document.getElementById('btn-toggle-master-table-text');
+  const icon = document.getElementById('btn-toggle-master-table-icon');
+  if (!body) return;
+  const isEn = (typeof getLang === 'function' && getLang() === 'en');
+  const willHide = !body.classList.contains('hidden');
+  if (willHide) {
+    body.classList.add('hidden');
+    if (txt) txt.textContent = isEn ? 'Show Master Table (#1–#41)' : 'เปิดดูตารางรวม (#1–#41)';
+    if (icon) icon.classList.remove('rotate-180');
+  } else {
+    body.classList.remove('hidden');
+    if (txt) txt.textContent = isEn ? 'Hide Master Table' : 'ซ่อนตารางรวม';
+    if (icon) icon.classList.add('rotate-180');
+  }
+}
+
+// Render Master All-Events One-Table (#1 to #41: Roll Call > Activity > Awarding)
+function renderMasterAllEventsTable(isEn) {
+  const body = document.getElementById('master-all-events-table-body');
+  const countPill = document.getElementById('master-all-events-count-pill');
+  if (!body || typeof MASTER_ALL_ACTIVITIES_TIMELINE === 'undefined') return;
+
+  const q = (APP_STATE.scheduleSearch || '').trim().toLowerCase();
+  const phaseFilter = APP_STATE.schedulePhase || 'all';
+  const catFilter = APP_STATE.scheduleFilter || 'all';
+
+  const rows = MASTER_ALL_ACTIVITIES_TIMELINE.filter(row => {
+    if (phaseFilter !== 'all' && row.phase !== phaseFilter) return false;
+    if (catFilter !== 'all') {
+      if (catFilter === 'track') {
+        if (row.category !== 'sprint' && row.category !== 'relay') return false;
+      } else if (row.category !== catFilter) {
+        return false;
+      }
+    }
+    if (q) {
+      const hay = `${row.order} ${row.code} ${row.titleTh} ${row.titleEn} ${row.time} ${row.rollCall} ${row.venue} ${row.awardingTh}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (countPill) {
+    countPill.textContent = isEn
+      ? `${rows.length} / ${MASTER_ALL_ACTIVITIES_TIMELINE.length} Events`
+      : `${rows.length} / ${MASTER_ALL_ACTIVITIES_TIMELINE.length} รายการ`;
+  }
+
+  if (rows.length === 0) {
+    body.innerHTML = `
+      <div class="p-6 text-center text-xs text-slate-500">
+        ${isEn ? 'No events match your current filter.' : 'ไม่พบรายการกิจกรรมที่ตรงกับเงื่อนไขการกรอง'}
+      </div>
+    `;
+    return;
+  }
+
+  const catStyleMap = {
+    sprint:   { labelTh: 'วิ่ง 30 ม.',   labelEn: '30m Sprint',  badge: 'bg-blue-600 text-white',    rowBgOdd: 'bg-blue-50/35',    rowBgEven: 'bg-white',          leftBorder: 'border-l-4 border-l-blue-600' },
+    relay:    { labelTh: 'วิ่งผลัด',     labelEn: 'Relay',       badge: 'bg-indigo-600 text-white',  rowBgOdd: 'bg-indigo-50/35',  rowBgEven: 'bg-white',          leftBorder: 'border-l-4 border-l-indigo-600' },
+    court:    { labelTh: 'กีฬาคอร์ต',    labelEn: 'Court Sport', badge: 'bg-emerald-600 text-white', rowBgOdd: 'bg-emerald-50/35', rowBgEven: 'bg-white',          leftBorder: 'border-l-4 border-l-emerald-600' },
+    family:   { labelTh: 'เกมครอบครัว',  labelEn: 'Family Game', badge: 'bg-purple-600 text-white',  rowBgOdd: 'bg-purple-50/35',  rowBgEven: 'bg-white',          leftBorder: 'border-l-4 border-l-purple-600' },
+    special:  { labelTh: 'แมตช์พิเศษ',   labelEn: 'Special',     badge: 'bg-rose-600 text-white',    rowBgOdd: 'bg-rose-50/35',    rowBgEven: 'bg-white',          leftBorder: 'border-l-4 border-l-rose-600' },
+    ceremony: { labelTh: 'พิธีปิด',      labelEn: 'Closing',     badge: 'bg-amber-600 text-white',   rowBgOdd: 'bg-amber-50/50',   rowBgEven: 'bg-amber-50/30',    leftBorder: 'border-l-4 border-l-amber-500' }
+  };
+
+  body.innerHTML = `
+    <table class="w-full text-left border-collapse min-w-[760px]">
+      <thead>
+        <tr class="bg-slate-100 border-b-2 border-slate-200 text-[11px] font-black uppercase tracking-wider text-[#0B1E36]">
+          <th class="py-3 px-3 text-center w-14">#</th>
+          <th class="py-3 px-3 w-28">${isEn ? 'Category' : 'ประเภท'}</th>
+          <th class="py-3 px-3 w-32 text-rose-700">1. Roll Call</th>
+          <th class="py-3 px-3">› 2. ${isEn ? 'Activity / Competition & Time' : 'แข่งขันกิจกรรมนั้น & เวลา'}</th>
+          <th class="py-3 px-3 w-40 text-amber-800">› 3. Awarding</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 text-xs">
+        ${rows.map((r, idx) => {
+          const st = catStyleMap[r.category] || catStyleMap.sprint;
+          const rowBg = (idx % 2 === 0) ? st.rowBgOdd : st.rowBgEven;
+          const title = isEn ? r.titleEn : r.titleTh;
+          const catLbl = isEn ? st.labelEn : st.labelTh;
+          const awardingLbl = isEn ? r.awardingEn : r.awardingTh;
+
+          return `
+            <tr class="${rowBg} hover:bg-amber-50/50 transition ${st.leftBorder}">
+              <td class="py-2.5 px-3 text-center font-mono font-black text-[#0B1E36]">
+                #${r.order}
+              </td>
+              <td class="py-2.5 px-3">
+                <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap ${st.badge}">
+                  ${catLbl}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-[11px]">
+                  <span>Roll Call ${r.rollCall}</span>
+                </span>
+              </td>
+              <td class="py-2.5 px-3">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span class="text-slate-400 font-bold">›</span>
+                  <span class="font-bold text-[#0B1E36]">${title}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[10px] font-bold text-slate-600">${r.time} น.</span>
+                  <span class="text-[11px] text-slate-500">• ${r.venue}</span>
+                </div>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 text-slate-400 font-bold mr-1">›</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[11px]">
+                  <span>🏅 ${awardingLbl}</span>
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
 function renderScheduleView() {
   const container = document.getElementById('schedule-timeline-container');
   if (!container) return;
@@ -2368,6 +2493,9 @@ function renderScheduleView() {
   }
 
   const isEn = (typeof getLang === 'function' && getLang() === 'en');
+
+  // Render Master All-41-Events Line-by-Line Table
+  renderMasterAllEventsTable(isEn);
 
   // Render Phase Navigation Pills
   const phasePillsContainer = document.getElementById('schedule-phase-pills');
@@ -2654,11 +2782,12 @@ function renderScheduleCard(item, isEn) {
               </div>
             ` : ''}
             ${(item.category === 'track' || item.category === 'court' || item.category === 'family' || item.category === 'special') ? `
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300/80 text-[11px] font-bold text-[#0B1E36]">
-                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                <span>${isEn
-                  ? 'Finish → Stage Award immediately • Next event starts non-stop (Continuous marshaling)'
-                  : 'แข่งเสร็จรับรางวัลทันทีบริเวณเวที • รายการถัดไปเริ่มต่อเลย (กรรมการกลางเรียกลงสนามต่อเนื่องไม่หยุด)'}</span>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-bold text-[#0B1E36]">
+                <span class="text-rose-700">Roll Call (${item.callTime})</span>
+                <span class="text-slate-400">›</span>
+                <span>${isEn ? 'Match' : 'แข่งขัน'}</span>
+                <span class="text-slate-400">›</span>
+                <span class="text-amber-800 font-black">🏅 Awarding</span>
               </div>
             ` : ''}
           </div>
