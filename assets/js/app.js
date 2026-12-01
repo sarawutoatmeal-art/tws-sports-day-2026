@@ -361,6 +361,11 @@ function switchTab(tabId) {
   APP_STATE.activeTab = tabId;
   window.location.hash = tabId;
 
+  // Dismiss schedule quick-roster popover when navigating away from Schedule
+  if (tabId !== 'schedule' && typeof closeEventRosterPopover === 'function') {
+    closeEventRosterPopover();
+  }
+
   // Update active page indicator in the sticky top bar
   updateActiveTabLabel(tabId);
 
@@ -2427,27 +2432,37 @@ function renderMasterAllEventsTable(isEn) {
     ceremony: { labelTh: 'พิธีปิด',      labelEn: 'Closing',     badge: 'bg-amber-600 text-white',   rowBgOdd: 'bg-amber-50/50',   rowBgEven: 'bg-amber-50/30',    leftBorder: 'border-l-4 border-l-amber-500' }
   };
 
+  const activeOrder = (typeof POPOVER_ROSTER_STATE !== 'undefined') ? POPOVER_ROSTER_STATE.activeOrder : null;
+
   body.innerHTML = `
-    <table class="w-full text-left border-collapse min-w-[760px]">
+    <table class="w-full text-left border-collapse min-w-[780px]">
       <thead>
         <tr class="bg-slate-100 border-b-2 border-slate-200 text-[11px] font-black uppercase tracking-wider text-[#0B1E36]">
           <th class="py-3 px-3 text-center w-14">#</th>
           <th class="py-3 px-3 w-28">${isEn ? 'Category' : 'ประเภท'}</th>
           <th class="py-3 px-3 w-32 text-rose-700">1. Roll Call</th>
-          <th class="py-3 px-3">› 2. ${isEn ? 'Activity / Competition & Time' : 'แข่งขันกิจกรรมนั้น & เวลา'}</th>
+          <th class="py-3 px-3">› 2. ${isEn ? 'Activity / Competition (Click to view athletes)' : 'แข่งขันกิจกรรมนั้น (คลิกเพื่อดูรายชื่อนักกีฬา)'}</th>
           <th class="py-3 px-3 w-40 text-amber-800">› 3. Awarding</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-200 text-xs">
         ${rows.map((r, idx) => {
           const st = catStyleMap[r.category] || catStyleMap.sprint;
-          const rowBg = (idx % 2 === 0) ? st.rowBgOdd : st.rowBgEven;
+          const isSelected = (activeOrder === r.order);
+          const rowBg = isSelected
+            ? 'bg-amber-100/80 ring-2 ring-inset ring-[#C59A3F]'
+            : ((idx % 2 === 0) ? st.rowBgOdd : st.rowBgEven);
           const title = isEn ? r.titleEn : r.titleTh;
           const catLbl = isEn ? st.labelEn : st.labelTh;
           const awardingLbl = isEn ? r.awardingEn : r.awardingTh;
 
           return `
-            <tr class="${rowBg} hover:bg-amber-50/50 transition ${st.leftBorder}">
+            <tr 
+              data-master-row-order="${r.order}" 
+              onclick="openEventRosterPopover(${r.order})" 
+              class="${rowBg} hover:bg-amber-50/80 transition cursor-pointer group ${st.leftBorder}"
+              title="${isEn ? 'Click to view registered athletes for this event' : 'คลิกเพื่อเปิดดูรายชื่อนักกีฬาในรายการนี้'}"
+            >
               <td class="py-2.5 px-3 text-center font-mono font-black text-[#0B1E36]">
                 #${r.order}
               </td>
@@ -2464,9 +2479,12 @@ function renderMasterAllEventsTable(isEn) {
               <td class="py-2.5 px-3">
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span class="text-slate-400 font-bold">›</span>
-                  <span class="font-bold text-[#0B1E36]">${title}</span>
+                  <span class="font-bold text-[#0B1E36] group-hover:text-blue-700 group-hover:underline">${title}</span>
                   <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[10px] font-bold text-slate-600">${r.time} น.</span>
                   <span class="text-[11px] text-slate-500">• ${r.venue}</span>
+                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#0B1E36]/5 group-hover:bg-[#0B1E36] text-[#0B1E36] group-hover:text-[#F4E7BD] border border-[#0B1E36]/15 transition">
+                    <span>👥 ${isEn ? 'Roster' : 'ดูรายชื่อ'}</span>
+                  </span>
                 </div>
               </td>
               <td class="py-2.5 px-3 whitespace-nowrap">
@@ -2483,6 +2501,359 @@ function renderMasterAllEventsTable(isEn) {
   `;
 }
 
+// ==========================================
+// COMPACT FLOATING EVENT ATHLETE ROSTER POPOVER
+// ==========================================
+const POPOVER_ROSTER_STATE = {
+  activeOrder: null,
+  colorFilter: 'all' // 'all', 'Purple', 'Red', 'Yellow', 'Green'
+};
+
+// Map Master Row (#1-#41) -> Registered Athletes per Kingdom Color
+function getAthletesForMasterRow(row, color) {
+  if (!row || !APP_STATE || !Array.isArray(APP_STATE.students)) return { athletes: [], quotaPerColor: 0, regCategory: 'all', specialNote: null };
+
+  const cfgList = (typeof EVENT_REGISTRATION_CONFIG !== 'undefined') ? EVENT_REGISTRATION_CONFIG : [];
+  const getAssigned = (typeof getAssignedStudentsForEvent === 'function') ? getAssignedStudentsForEvent : null;
+
+  const findCfg = (code) => cfgList.find(c => c.code === code);
+
+  // Special non-student-slot exhibition matches & closing ceremony
+  if (row.code === 'S03') {
+    return {
+      athletes: [],
+      quotaPerColor: 0,
+      regCategory: 'special',
+      specialNote: {
+        th: 'แมตช์กระชับมิตร: ตัวแทนคุณแม่ 6 ท่าน vs ครูหญิง 6 ท่าน (วอลเลย์บอลยักษ์ 6 vs 6)',
+        en: 'Friendly Exhibition: 6 Moms vs 6 Female Teachers (Giant Volleyball 6 vs 6)'
+      }
+    };
+  }
+  if (row.code === 'S04') {
+    return {
+      athletes: [],
+      quotaPerColor: 0,
+      regCategory: 'special',
+      specialNote: {
+        th: 'แมตช์กระชับมิตร: ตัวแทนคุณพ่อ 6 ท่าน vs ครูชาย 6 ท่าน (วอลเลย์บอลยักษ์ 6 vs 6)',
+        en: 'Friendly Exhibition: 6 Dads vs 6 Male Teachers (Giant Volleyball 6 vs 6)'
+      }
+    };
+  }
+  if (row.code === 'END') {
+    return {
+      athletes: [],
+      quotaPerColor: 0,
+      regCategory: 'all',
+      specialNote: {
+        th: 'พิธีปิดและมอบถ้วยรางวัลเกียรติยศรวม 4 สี • นักเรียนทั้งหมด 230 คน และคณะครูทุกสีรวมพลบริเวณเวทีหลัก',
+        en: 'Grand Closing Ceremony & Championship Trophies • All 230 students and faculty assemble by Kingdom colors at Main Stage'
+      }
+    };
+  }
+
+  // Basketball 3x3 combines Junior (E29: 3 players) + Senior (E30: 3 players) = 6 players/house
+  if (row.code === 'E29A' || row.code === 'E29B') {
+    const cJr = findCfg('E29');
+    const cSr = findCfg('E30');
+    const listJr = (cJr && getAssigned) ? getAssigned(cJr, color).map(s => ({ student: s, roleTag: 'ชุดเล็ก G3–G4' })) : [];
+    const listSr = (cSr && getAssigned) ? getAssigned(cSr, color).map(s => ({ student: s, roleTag: 'ชุดโต G5–G6' })) : [];
+    return {
+      athletes: [...listJr, ...listSr],
+      quotaPerColor: 6,
+      regCategory: 'basketball',
+      specialNote: null
+    };
+  }
+
+  // Map split match codes to master registration codes
+  let targetCode = row.code;
+  if (row.code === 'E27A' || row.code === 'E27B') targetCode = 'E27';
+  if (row.code === 'E28A' || row.code === 'E28B') targetCode = 'E28';
+  if (row.code === 'S01') targetCode = 'E35';
+  if (row.code === 'S02') targetCode = 'E36';
+
+  const cfg = findCfg(targetCode);
+  if (!cfg || !getAssigned) {
+    return { athletes: [], quotaPerColor: 0, regCategory: 'all', specialNote: null };
+  }
+
+  const rawList = getAssigned(cfg, color);
+  const mapped = rawList.map((s, idx) => {
+    let roleTag = '';
+    if (cfg.code === 'E27') {
+      if (idx < 4) roleTag = 'เซต 1 (G3–4)';
+      else if (idx < 8) roleTag = 'เซต 2 (G5–6)';
+      else if (idx === 8) roleTag = 'GK รุ่นโต';
+    } else if (cfg.code === 'E28') {
+      roleTag = (idx === 5) ? 'ผู้ถือตะกร้า' : `ในสนาม #${idx + 1}`;
+    } else if (cfg.category === 'relay') {
+      roleTag = `ไม้ ${idx + 1}`;
+    }
+    return { student: s, roleTag };
+  });
+
+  return {
+    athletes: mapped,
+    quotaPerColor: cfg.quota || 0,
+    regCategory: cfg.category || 'all',
+    specialNote: null
+  };
+}
+
+function openEventRosterPopover(order, forceKeepOpen = false) {
+  if (typeof MASTER_ALL_ACTIVITIES_TIMELINE === 'undefined') return;
+  const popover = document.getElementById('floating-event-roster-popover');
+  if (!popover) return;
+
+  // If clicking the exact same open row again (and not via Next/Prev/Filter), toggle it closed for effortless UX
+  if (!forceKeepOpen && POPOVER_ROSTER_STATE.activeOrder === order && !popover.classList.contains('hidden')) {
+    closeEventRosterPopover();
+    return;
+  }
+
+  const row = MASTER_ALL_ACTIVITIES_TIMELINE.find(r => r.order === order);
+  if (!row) return;
+
+  POPOVER_ROSTER_STATE.activeOrder = order;
+  const isEn = (typeof getLang === 'function' && getLang() === 'en');
+
+  // Highlight selected row in Master Table without re-rendering whole schedule
+  document.querySelectorAll('[data-master-row-order]').forEach(tr => {
+    const trOrder = parseInt(tr.getAttribute('data-master-row-order'), 10);
+    if (trOrder === order) {
+      tr.classList.add('bg-amber-100/80', 'ring-2', 'ring-inset', 'ring-[#C59A3F]');
+    } else {
+      tr.classList.remove('bg-amber-100/80', 'ring-2', 'ring-inset', 'ring-[#C59A3F]');
+    }
+  });
+
+  const catLabels = {
+    sprint:   { th: 'วิ่ง 30 ม.',   en: '30m Sprint',  cls: 'bg-blue-600 text-white' },
+    relay:    { th: 'วิ่งผลัด',     en: 'Relay',       cls: 'bg-indigo-600 text-white' },
+    court:    { th: 'กีฬาคอร์ต',    en: 'Court Sport', cls: 'bg-emerald-600 text-white' },
+    family:   { th: 'เกมครอบครัว',  en: 'Family Game', cls: 'bg-purple-600 text-white' },
+    special:  { th: 'แมตช์พิเศษ',   en: 'Special',     cls: 'bg-rose-600 text-white' },
+    ceremony: { th: 'พิธีปิด',      en: 'Closing',     cls: 'bg-amber-600 text-white' }
+  };
+  const cMeta = catLabels[row.category] || catLabels.sprint;
+
+  // Populate Header
+  const elOrder = document.getElementById('popover-event-order-badge');
+  const elCat = document.getElementById('popover-event-cat-badge');
+  const elTitle = document.getElementById('popover-event-title');
+  const elMeta = document.getElementById('popover-event-meta');
+  const elTotal = document.getElementById('popover-event-total-badge');
+  const elFilters = document.getElementById('popover-color-filters');
+  const elBody = document.getElementById('popover-athletes-body');
+  const btnPrev = document.getElementById('popover-btn-prev');
+  const btnNext = document.getElementById('popover-btn-next');
+  const btnEdit = document.getElementById('popover-btn-edit-slots');
+
+  if (elOrder) elOrder.textContent = `#${row.order} / ${MASTER_ALL_ACTIVITIES_TIMELINE.length}`;
+  if (elCat) {
+    elCat.textContent = isEn ? cMeta.en : cMeta.th;
+    elCat.className = `px-2 py-0.5 rounded-md text-[10px] font-bold ${cMeta.cls}`;
+  }
+  if (elTitle) elTitle.textContent = isEn ? row.titleEn : row.titleTh;
+  if (elMeta) {
+    elMeta.innerHTML = `
+      <span class="text-rose-300 font-mono font-bold">Roll Call ${row.rollCall}</span>
+      <span>›</span>
+      <span class="font-mono text-white font-semibold">${row.time} น.</span>
+      <span>›</span>
+      <span class="text-amber-300 font-bold">🏅 ${isEn ? row.awardingEn : row.awardingTh}</span>
+      <span>•</span>
+      <span>${row.venue}</span>
+    `;
+  }
+
+  // Gather athletes across all 4 houses
+  const houses = [
+    { key: 'Purple', th: 'สีม่วง',   en: 'Purple', dot: 'bg-purple-600', header: 'bg-purple-100 text-purple-900 border-purple-200', border: 'border-purple-200', pillActive: 'bg-purple-600 text-white border-purple-400' },
+    { key: 'Red',    th: 'สีแดง',    en: 'Red',    dot: 'bg-rose-600',   header: 'bg-rose-100 text-rose-900 border-rose-200',       border: 'border-rose-200',   pillActive: 'bg-rose-600 text-white border-rose-400' },
+    { key: 'Yellow', th: 'สีเหลือง', en: 'Yellow', dot: 'bg-amber-500',  header: 'bg-amber-100 text-amber-900 border-amber-200',    border: 'border-amber-200',  pillActive: 'bg-amber-500 text-white border-amber-300' },
+    { key: 'Green',  th: 'สีเขียว',  en: 'Green',  dot: 'bg-emerald-600',header: 'bg-emerald-100 text-emerald-900 border-emerald-200', border: 'border-emerald-200', pillActive: 'bg-emerald-600 text-white border-emerald-400' }
+  ];
+
+  const sampleInfo = getAthletesForMasterRow(row, 'Purple');
+  let grandTotalAthletes = 0;
+  let grandTotalQuota = 0;
+
+  const houseResults = houses.map(h => {
+    const res = getAthletesForMasterRow(row, h.key);
+    grandTotalAthletes += res.athletes.length;
+    grandTotalQuota += res.quotaPerColor;
+    return { house: h, ...res };
+  });
+
+  if (elTotal) {
+    if (sampleInfo.specialNote) {
+      elTotal.textContent = row.quota;
+    } else {
+      elTotal.textContent = isEn
+        ? `${grandTotalAthletes} / ${grandTotalQuota} Athletes`
+        : `${grandTotalAthletes} / ${grandTotalQuota} คน`;
+    }
+  }
+
+  // Render quick color filter pills
+  if (elFilters) {
+    if (sampleInfo.specialNote) {
+      elFilters.innerHTML = '';
+    } else {
+      const cf = POPOVER_ROSTER_STATE.colorFilter;
+      elFilters.innerHTML = `
+        <button onclick="setPopoverColorFilter('all')" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${cf === 'all' ? 'bg-[#C59A3F] text-[#0B1E36] border-[#C59A3F]' : 'bg-white/10 text-slate-200 border-white/20 hover:bg-white/20'}">
+          ${isEn ? 'All 4' : 'ทุกสี'} (${grandTotalAthletes})
+        </button>
+        ${houseResults.map(hr => {
+          const isAct = cf === hr.house.key;
+          return `
+            <button onclick="setPopoverColorFilter('${hr.house.key}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer inline-flex items-center gap-1 ${isAct ? hr.house.pillActive : 'bg-white/10 text-slate-200 border-white/20 hover:bg-white/20'}">
+              <span class="w-1.5 h-1.5 rounded-full ${hr.house.dot}"></span>
+              <span>${isEn ? hr.house.en : hr.house.th} (${hr.athletes.length})</span>
+            </button>
+          `;
+        }).join('')}
+      `;
+    }
+  }
+
+  // Render Popover Body
+  if (elBody) {
+    if (sampleInfo.specialNote) {
+      elBody.innerHTML = `
+        <div class="p-4 rounded-xl bg-white border border-slate-200 text-center space-y-2 shadow-2xs">
+          <div class="text-2xl">${row.code === 'END' ? '🏆' : '🎉'}</div>
+          <div class="text-xs font-bold text-[#0B1E36] leading-relaxed">
+            ${isEn ? sampleInfo.specialNote.en : sampleInfo.specialNote.th}
+          </div>
+          <div class="text-[11px] text-slate-500">
+            ${isEn ? 'Location:' : 'สถานที่:'} <strong>${row.venue}</strong> • ${isEn ? 'Time:' : 'เวลา:'} <strong>${row.time} น.</strong>
+          </div>
+        </div>
+      `;
+    } else {
+      const visibleHouses = POPOVER_ROSTER_STATE.colorFilter === 'all'
+        ? houseResults
+        : houseResults.filter(hr => hr.house.key === POPOVER_ROSTER_STATE.colorFilter);
+
+      elBody.innerHTML = visibleHouses.map(hr => {
+        const h = hr.house;
+        const countBadge = `${hr.athletes.length}/${hr.quotaPerColor} ${isEn ? 'ppl' : 'คน'}`;
+        const listHtml = hr.athletes.length > 0
+          ? hr.athletes.map((item, i) => {
+              const s = item.student;
+              return `
+                <div class="px-2.5 py-2 rounded-lg bg-white border border-slate-200/90 flex items-center justify-between gap-2 shadow-2xs">
+                  <div class="min-w-0 flex items-center gap-2">
+                    <span class="text-[10px] font-mono font-bold text-slate-400 w-4 shrink-0">${i + 1}.</span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-black text-[#0B1E36]">${s.nickname}</span>
+                        <span class="text-[11px] text-slate-500 truncate">${s.fullName}</span>
+                      </div>
+                      <div class="text-[10px] text-slate-500 font-medium flex items-center gap-1.5 flex-wrap">
+                        <span>${s.class} #${s.no}</span>
+                        <span>•</span>
+                        <span>${s.gender === 'Boy' ? (isEn ? 'Boy' : 'ชาย') : (isEn ? 'Girl' : 'หญิง')}</span>
+                        ${item.roleTag ? `<span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200">${item.roleTag}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-mono font-bold text-slate-400 shrink-0">#${s.id}</span>
+                </div>
+              `;
+            }).join('')
+          : `<div class="px-3 py-2 text-[11px] text-slate-400 italic bg-white/80 rounded-lg border border-dashed border-slate-200 text-center">${isEn ? 'No athletes registered yet' : 'ยังไม่มีรายชื่อลงทะเบียน'}</div>`;
+
+        return `
+          <div class="rounded-xl border ${h.border} bg-white/60 overflow-hidden shadow-2xs">
+            <div class="px-3 py-1.5 ${h.header} border-b flex items-center justify-between text-xs font-black">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full ${h.dot}"></span>
+                <span>${isEn ? h.en + ' House' : h.th}</span>
+              </span>
+              <span class="font-mono text-[11px]">${countBadge}</span>
+            </div>
+            <div class="p-2 space-y-1.5">
+              ${listHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // Update Footer Navigation Buttons
+  if (btnPrev) {
+    btnPrev.disabled = (order <= 1);
+    btnPrev.textContent = isEn ? '‹ Prev' : '‹ ก่อนหน้า';
+  }
+  if (btnNext) {
+    btnNext.disabled = (order >= MASTER_ALL_ACTIVITIES_TIMELINE.length);
+    btnNext.textContent = isEn ? 'Next ›' : 'ถัดไป ›';
+  }
+  if (btnEdit) {
+    btnEdit.textContent = isEn ? 'Edit Slots ↗' : 'ลงชื่อ/แก้ไข ↗';
+    btnEdit.style.display = sampleInfo.specialNote ? 'none' : 'inline-flex';
+  }
+
+  popover.classList.remove('hidden');
+}
+
+function closeEventRosterPopover() {
+  const popover = document.getElementById('floating-event-roster-popover');
+  if (popover) popover.classList.add('hidden');
+  POPOVER_ROSTER_STATE.activeOrder = null;
+  document.querySelectorAll('[data-master-row-order]').forEach(tr => {
+    tr.classList.remove('bg-amber-100/80', 'ring-2', 'ring-inset', 'ring-[#C59A3F]');
+  });
+}
+
+function navigateEventRosterPopover(delta) {
+  if (typeof MASTER_ALL_ACTIVITIES_TIMELINE === 'undefined' || !POPOVER_ROSTER_STATE.activeOrder) return;
+  const nextOrder = POPOVER_ROSTER_STATE.activeOrder + delta;
+  if (nextOrder < 1 || nextOrder > MASTER_ALL_ACTIVITIES_TIMELINE.length) return;
+  openEventRosterPopover(nextOrder, true);
+  // Keep the highlighted row smoothly visible in viewport
+  const targetRow = document.querySelector(`[data-master-row-order="${nextOrder}"]`);
+  if (targetRow) {
+    targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function setPopoverColorFilter(color) {
+  POPOVER_ROSTER_STATE.colorFilter = color;
+  if (POPOVER_ROSTER_STATE.activeOrder) {
+    openEventRosterPopover(POPOVER_ROSTER_STATE.activeOrder, true);
+  }
+}
+
+function jumpToEventRegistrationFromPopover() {
+  const order = POPOVER_ROSTER_STATE.activeOrder;
+  const row = (typeof MASTER_ALL_ACTIVITIES_TIMELINE !== 'undefined')
+    ? MASTER_ALL_ACTIVITIES_TIMELINE.find(r => r.order === order)
+    : null;
+  if (row && typeof setEventRegCategory === 'function') {
+    const info = getAthletesForMasterRow(row, 'Purple');
+    if (info && info.regCategory) {
+      EVENT_REG_STATE.selectedCategory = info.regCategory;
+    }
+  }
+  closeEventRosterPopover();
+  switchTab('event-registration');
+}
+
+// Allow Esc key to dismiss the compact floating roster popover instantly
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && POPOVER_ROSTER_STATE.activeOrder !== null) {
+    closeEventRosterPopover();
+  }
+});
+
 function renderScheduleView() {
   const container = document.getElementById('schedule-timeline-container');
   if (!container) return;
@@ -2496,6 +2867,11 @@ function renderScheduleView() {
 
   // Render Master All-41-Events Line-by-Line Table
   renderMasterAllEventsTable(isEn);
+
+  // If the compact floating roster popover is currently open, refresh its content/language too
+  if (typeof POPOVER_ROSTER_STATE !== 'undefined' && POPOVER_ROSTER_STATE.activeOrder) {
+    openEventRosterPopover(POPOVER_ROSTER_STATE.activeOrder, true);
+  }
 
   // Render Phase Navigation Pills
   const phasePillsContainer = document.getElementById('schedule-phase-pills');
