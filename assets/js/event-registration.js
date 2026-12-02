@@ -592,23 +592,33 @@ function getStudentSlotWarnings(student, event, slotIndex) {
   return warnings;
 }
 
-// Helper: Determine if a student is assigned to a specific event code
-function isStudentAssignedToEvent(student, event) {
-  if (!student.events || student.events.length === 0) return false;
-  const events = student.events;
+// Helper: Determine if a single event string on a student matches a specific EVENT_REGISTRATION_CONFIG entry
+// Supports BOTH explicit [E##] soft-validation tags AND standard legacy Thai/English event strings
+function doesEventStringMatchEvent(eventStr, student, event) {
+  if (!eventStr || !student || !event) return false;
+  const e = String(eventStr).trim();
+  const eLower = e.toLowerCase();
 
+  // 1. Explicit [E##] code tag (used when Soft Validation assigns a cross-grade / cross-gender override)
+  const explicitMatch = e.match(/\[(E\d{2})\]/i);
+  if (explicitMatch) {
+    return explicitMatch[1].toUpperCase() === event.code.toUpperCase();
+  }
+
+  // 2. Standard / legacy string matching by category
   switch (event.category) {
     case 'sprint': {
       if (student.grade !== event.minGrade) return false;
       if (student.gender !== event.gender) return false;
+      if (!(eLower.includes('30m sprint') || e.includes('วิ่ง 30'))) return false;
 
       if (student.grade === 6) {
-        return events.some(e => e.includes('30m Sprint') || e.includes('วิ่ง 30 ม.'));
-      }
-      if (events.some(e => e.includes(`Heat ${event.heat}`))) {
         return true;
       }
-      if (events.includes('30m Sprint (วิ่ง 30 ม.)')) {
+      if (eLower.includes(`heat ${event.heat}`)) {
+        return true;
+      }
+      if (!eLower.includes('heat')) {
         const room1Classes = ['G1 Giraffe', 'G2 Zebra', 'G3 Eagle', 'G4 Leopard', 'G5 Liger', 'G6 Phoenix'];
         const defaultHeat = room1Classes.includes(student.class) ? 1 : 2;
         return defaultHeat === event.heat;
@@ -619,33 +629,35 @@ function isStudentAssignedToEvent(student, event) {
     case 'relay': {
       if (student.grade < event.minGrade || student.grade > event.maxGrade) return false;
       if (student.gender !== event.gender) return false;
-      return events.some(e => e.includes('6x30m') || e.includes('วิ่งผลัด'));
+      return eLower.includes('6x30m') || eLower.includes('shuttle relay') || e.includes('วิ่งผลัด');
     }
 
     case 'football': {
-      return events.some(e => e.includes('Football') || e.includes('ฟุตบอล'));
+      if (eLower.includes('dads vs kids') || e.includes('พ่อ vs ลูก')) return false;
+      return eLower.includes('football') || eLower.includes('soccer') || e.includes('ฟุตบอล');
     }
 
     case 'chairball': {
-      return events.some(e => (e.includes('Chairball') || e.includes('แชร์บอล')) && !e.includes('Moms vs Kids') && !e.includes('แม่ vs ลูก'));
+      if (eLower.includes('moms vs kids') || e.includes('แม่ vs ลูก')) return false;
+      return eLower.includes('chairball') || e.includes('แชร์บอล');
     }
 
     case 'basketball': {
       if (student.grade < event.minGrade || student.grade > event.maxGrade) return false;
-      return events.some(e => e.includes('Basketball') || e.includes('บาส'));
+      return eLower.includes('basketball') || e.includes('บาส');
     }
 
     case 'family': {
-      if (event.code === 'E31') return events.some(e => e.includes('Fastball'));
-      if (event.code === 'E32') return events.some(e => e.includes('Hula Hoop') || e.includes('ฮูลา'));
-      if (event.code === 'E33') return student.grade <= 3 && events.some(e => e.includes('3-Legged') || e.includes('3 ขา'));
-      if (event.code === 'E34') return student.grade >= 4 && events.some(e => e.includes('3-Legged') || e.includes('3 ขา'));
+      if (event.code === 'E31') return eLower.includes('fastball');
+      if (event.code === 'E32') return eLower.includes('hula hoop') || e.includes('ฮูลา');
+      if (event.code === 'E33') return student.grade <= 3 && (eLower.includes('3-legged') || e.includes('3 ขา'));
+      if (event.code === 'E34') return student.grade >= 4 && (eLower.includes('3-legged') || e.includes('3 ขา'));
       return false;
     }
 
     case 'special': {
-      if (event.code === 'E35') return events.some(e => e.includes('Moms vs Kids') || e.includes('แม่ vs ลูก'));
-      if (event.code === 'E36') return events.some(e => e.includes('Dads vs Kids') || e.includes('พ่อ vs ลูก'));
+      if (event.code === 'E35') return eLower.includes('moms vs kids') || e.includes('แม่ vs ลูก');
+      if (event.code === 'E36') return eLower.includes('dads vs kids') || e.includes('พ่อ vs ลูก');
       return false;
     }
 
@@ -654,10 +666,19 @@ function isStudentAssignedToEvent(student, event) {
   }
 }
 
-// Get all assigned students for an event in a specific color
+// Helper: Determine if a student is assigned to a specific event code (Single Source of Truth across all tabs)
+function isStudentAssignedToEvent(student, event) {
+  if (!student || !student.events || student.events.length === 0 || !event) return false;
+  return student.events.some(e => doesEventStringMatchEvent(e, student, event));
+}
+
+// Get all assigned students for an event in a specific color (or all 4 colors if color === 'all')
 function getAssignedStudentsForEvent(event, color) {
-  if (!APP_STATE || !APP_STATE.students) return [];
-  return APP_STATE.students.filter(s => s.color === color && isStudentAssignedToEvent(s, event));
+  if (!APP_STATE || !APP_STATE.students || !event) return [];
+  return APP_STATE.students.filter(s => {
+    if (color && color !== 'all' && s.color !== color) return false;
+    return isStudentAssignedToEvent(s, event);
+  });
 }
 
 // RENDER THE REDESIGNED EVENT-FIRST VIEW (WITH SEQUENTIAL ALL-SPORTS OVERVIEW & DISTINCT SPORT COLOR THEMES)
@@ -1578,7 +1599,7 @@ function renderModalStudentList() {
   listContainer.innerHTML = listHtml;
 }
 
-// Assign student
+// Assign student (supports native match AND Soft Validation cross-grade/cross-gender overrides via [E##] tag)
 function executeAssignStudent(studentId, eventCode) {
   const ev = EVENT_REGISTRATION_CONFIG.find(e => e.code === eventCode);
   if (!ev) return;
@@ -1587,8 +1608,16 @@ function executeAssignStudent(studentId, eventCode) {
   if (!student) return;
 
   if (!student.events) student.events = [];
-  if (!student.events.includes(ev.standardEventName)) {
-    student.events.push(ev.standardEventName);
+
+  // Determine whether student naturally matches this event's grade & gender constraints
+  const gradeOk = (student.grade >= ev.minGrade && student.grade <= ev.maxGrade);
+  const genderOk = (!ev.gender || ev.gender === 'Any' || student.gender === ev.gender);
+  const targetEventName = (gradeOk && genderOk)
+    ? ev.standardEventName
+    : `${ev.standardEventName} [${ev.code}]`;
+
+  if (!student.events.some(e => doesEventStringMatchEvent(e, student, ev))) {
+    student.events.push(targetEventName);
   }
 
   saveStudentsToStorage();
@@ -1598,13 +1627,17 @@ function executeAssignStudent(studentId, eventCode) {
 
   renderEventRegistrationView();
   if (typeof renderRosterView === 'function') renderRosterView();
+  if (typeof renderCallRoomView === 'function') renderCallRoomView();
   if (typeof updateRosterStats === 'function') updateRosterStats();
+  if (typeof POPOVER_ROSTER_STATE !== 'undefined' && POPOVER_ROSTER_STATE.activeOrder && typeof openEventRosterPopover === 'function') {
+    openEventRosterPopover(POPOVER_ROSTER_STATE.activeOrder, true);
+  }
 
   closeEventStudentPickerModal();
   showAutoSaveIndicator(`บันทึก ${student.nickname} ลง ${ev.code} เรียบร้อยแล้ว`);
 }
 
-// Remove student
+// Remove student ONLY from this specific event (preserves all other registered sports!)
 function removeStudentFromEventPrompt(studentId, eventCode) {
   const ev = EVENT_REGISTRATION_CONFIG.find(e => e.code === eventCode);
   if (!ev) return;
@@ -1619,7 +1652,7 @@ function removeStudentFromEventPrompt(studentId, eventCode) {
 
   if (confirm(confirmMsg)) {
     if (!student.events) return;
-    student.events = student.events.filter(e => !isStudentAssignedToEvent(student, ev));
+    student.events = student.events.filter(e => !doesEventStringMatchEvent(e, student, ev));
 
     saveStudentsToStorage();
     if (typeof pushStudentUpdateToCloud === 'function') {
@@ -1628,7 +1661,11 @@ function removeStudentFromEventPrompt(studentId, eventCode) {
 
     renderEventRegistrationView();
     if (typeof renderRosterView === 'function') renderRosterView();
+    if (typeof renderCallRoomView === 'function') renderCallRoomView();
     if (typeof updateRosterStats === 'function') updateRosterStats();
+    if (typeof POPOVER_ROSTER_STATE !== 'undefined' && POPOVER_ROSTER_STATE.activeOrder && typeof openEventRosterPopover === 'function') {
+      openEventRosterPopover(POPOVER_ROSTER_STATE.activeOrder, true);
+    }
 
     showAutoSaveIndicator(`ปลดชื่อ ${student.nickname} เรียบร้อยแล้ว`);
   }
@@ -1649,6 +1686,7 @@ if (typeof window !== 'undefined') {
   window.executeAssignStudent = executeAssignStudent;
   window.removeStudentFromEventPrompt = removeStudentFromEventPrompt;
   window.getStudentSlotWarnings = getStudentSlotWarnings;
+  window.doesEventStringMatchEvent = doesEventStringMatchEvent;
   window.isStudentAssignedToEvent = isStudentAssignedToEvent;
   window.getAssignedStudentsForEvent = getAssignedStudentsForEvent;
 }

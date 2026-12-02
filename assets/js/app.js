@@ -149,7 +149,11 @@ async function fetchCloudRegistrations() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(APP_STATE.students));
         renderRosterView();
         updateRosterStats();
+        if (typeof renderCallRoomView === 'function') renderCallRoomView();
         if (typeof renderEventRegistrationView === 'function') renderEventRegistrationView();
+        if (typeof POPOVER_ROSTER_STATE !== 'undefined' && POPOVER_ROSTER_STATE.activeOrder && typeof openEventRosterPopover === 'function') {
+          openEventRosterPopover(POPOVER_ROSTER_STATE.activeOrder, true);
+        }
         showAutoSaveIndicator('Cloud Synced');
       }
     }
@@ -1035,8 +1039,13 @@ function saveStudentEditModal() {
   // 2. Persist to localStorage instantly
   saveStudentsToStorage();
 
-  // 3. Re-render UI views smoothly
+  // 3. Re-render ALL linked UI views smoothly (Roster, Event Registration, Call Room, Schedule Popover)
   renderRosterView();
+  if (typeof renderEventRegistrationView === 'function') renderEventRegistrationView();
+  if (typeof renderCallRoomView === 'function') renderCallRoomView();
+  if (typeof POPOVER_ROSTER_STATE !== 'undefined' && POPOVER_ROSTER_STATE.activeOrder && typeof openEventRosterPopover === 'function') {
+    openEventRosterPopover(POPOVER_ROSTER_STATE.activeOrder, true);
+  }
 
   // 4. Background push to Cloud API
   pushStudentUpdateToCloud(studentId, newEvents);
@@ -1261,30 +1270,8 @@ function generateAndPrintEventCheckin(sportFilter) {
                 </thead>
                 <tbody>
                   ${colors.map((c, laneIdx) => {
-                    // Find athletes registered for this event with exact Heat mapping
-                    const matches = APP_STATE.students.filter(s => {
-                      if (s.color !== c.name || !s.events || s.events.length === 0) return false;
-                      if (ev.sport.includes('30m Sprint')) {
-                        if (s.grade !== ev.minGrade) return false;
-                        if (ev.gender !== 'Open' && s.gender !== ev.gender) return false;
-                        return s.events.some(eventName => {
-                          if (!eventName.includes('30m Sprint')) return false;
-                          if (eventName.includes('Heat 1') && ev.heat === 1) return true;
-                          if (eventName.includes('Heat 2') && ev.heat === 2) return true;
-                          if (!eventName.includes('Heat')) {
-                            const room1Classes = ['G1 Giraffe', 'G2 Zebra', 'G3 Eagle', 'G4 Leopard', 'G5 Liger', 'G6 Phoenix'];
-                            const studentHeat = room1Classes.includes(s.class) ? 1 : 2;
-                            return studentHeat === ev.heat;
-                          }
-                          return false;
-                        });
-                      }
-                      return s.events.some(eventName => {
-                        const evNorm = eventName.toLowerCase();
-                        const sportNorm = ev.sport.toLowerCase();
-                        return evNorm.includes(sportNorm) || ev.division.toLowerCase().includes(evNorm);
-                      });
-                    });
+                    // Find athletes registered for this event using the unified Event Registration matcher
+                    const matches = getUnifiedEventAthletes(ev, c.name);
                     const athleteNames = matches.map(m => m.fullName).join(', ');
                     const nicknames = matches.map(m => m.nickname).join(', ');
                     const classes = matches.map(m => `${m.class} #${m.no}`).join(', ');
@@ -2225,45 +2212,77 @@ function setupCallRoomFilters() {
   });
 }
 
+// Unified Single-Source-of-Truth Matcher used by Call Room, Print Center, Event Registration, and Schedule Popover
+function getUnifiedEventAthletes(masterEv, targetColor = 'all') {
+  if (!masterEv || !APP_STATE || !Array.isArray(APP_STATE.students)) return [];
+
+  // Primary path: delegate directly to EVENT_REGISTRATION_CONFIG + isStudentAssignedToEvent()
+  if (typeof EVENT_REGISTRATION_CONFIG !== 'undefined' && typeof isStudentAssignedToEvent === 'function') {
+    const regCfg = EVENT_REGISTRATION_CONFIG.find(c => c.code === masterEv.code);
+    if (regCfg) {
+      const colorOrder = { Purple: 1, Red: 2, Yellow: 3, Green: 4 };
+      return APP_STATE.students
+        .filter(s => {
+          if (targetColor && targetColor !== 'all' && s.color !== targetColor) return false;
+          return isStudentAssignedToEvent(s, regCfg);
+        })
+        .sort((a, b) => {
+          const ca = colorOrder[a.color] || 9;
+          const cb = colorOrder[b.color] || 9;
+          if (ca !== cb) return ca - cb;
+          if (a.grade !== b.grade) return a.grade - b.grade;
+          return a.no - b.no;
+        });
+    }
+  }
+
+  // Fallback path if event-registration.js hasn't loaded
+  return APP_STATE.students.filter(s => {
+    if (!s.events || s.events.length === 0) return false;
+    if (targetColor && targetColor !== 'all' && s.color !== targetColor) return false;
+    const sportNorm = (masterEv.sport || '').toLowerCase();
+    return s.events.some(e => e.toLowerCase().includes(sportNorm));
+  });
+}
+
 function renderCallRoomView() {
   const container = document.getElementById('callroom-schedule-cards');
   if (!container || typeof MASTER_EVENT_CODES === 'undefined') return;
 
   const targetColor = APP_STATE.callroomColorFilter || 'all';
 
-  container.innerHTML = MASTER_EVENT_CODES.map((ev, idx) => {
-    // Find registered athletes for this event across students with exact Grade/Gender/Heat matching
-    const athletes = APP_STATE.students.filter(s => {
-      if (!s.events || s.events.length === 0) return false;
-      if (targetColor !== 'all' && s.color !== targetColor) return false;
-      
-      // If it's a 30m Sprint event, check grade, gender, and heat
-      if (ev.sport.includes('30m Sprint')) {
-        if (s.grade !== ev.minGrade) return false;
-        if (ev.gender !== 'Open' && s.gender !== ev.gender) return false;
-        
-        return s.events.some(eventName => {
-          if (!eventName.includes('30m Sprint')) return false;
-          // If student explicitly registered for Heat 1 or Heat 2
-          if (eventName.includes('Heat 1') && ev.heat === 1) return true;
-          if (eventName.includes('Heat 2') && ev.heat === 2) return true;
-          // Legacy generic registration: map based on student's classroom
-          if (!eventName.includes('Heat')) {
-            const room1Classes = ['G1 Giraffe', 'G2 Zebra', 'G3 Eagle', 'G4 Leopard', 'G5 Liger', 'G6 Phoenix'];
-            const studentHeat = room1Classes.includes(s.class) ? 1 : 2;
-            return studentHeat === ev.heat;
-          }
-          return false;
-        });
+  // Include all E01-E34 plus E35/E36 (Exhibition Student All-Stars) from EVENT_REGISTRATION_CONFIG if available
+  const callRoomEvents = [...MASTER_EVENT_CODES];
+  if (typeof EVENT_REGISTRATION_CONFIG !== 'undefined') {
+    ['E35', 'E36'].forEach(extraCode => {
+      if (!callRoomEvents.some(e => e.code === extraCode)) {
+        const cfg = EVENT_REGISTRATION_CONFIG.find(c => c.code === extraCode);
+        if (cfg) {
+          const timeParts = (cfg.time || '').split('–').map(t => t.trim());
+          callRoomEvents.push({
+            code: cfg.code,
+            sport: cfg.titleEn,
+            division: cfg.title,
+            quota: cfg.quota,
+            callTime: cfg.callTime,
+            startTime: timeParts[0] || '11:15',
+            endTime: timeParts[1] || '11:35',
+            minGrade: cfg.minGrade,
+            maxGrade: cfg.maxGrade,
+            gender: cfg.gender,
+            parents: 0
+          });
+        }
       }
-
-      // Other sports: match by sport name or division
-      return s.events.some(eventName => {
-        const evNorm = eventName.toLowerCase();
-        const sportNorm = ev.sport.toLowerCase();
-        return evNorm.includes(sportNorm) || ev.division.toLowerCase().includes(evNorm);
-      });
     });
+  }
+
+  container.innerHTML = callRoomEvents.map((ev, idx) => {
+    // Use the exact same Single-Source-of-Truth matcher as Event Registration
+    const athletes = getUnifiedEventAthletes(ev, targetColor);
+    const regCfg = (typeof EVENT_REGISTRATION_CONFIG !== 'undefined')
+      ? EVENT_REGISTRATION_CONFIG.find(c => c.code === ev.code)
+      : null;
 
     const colorPills = {
       Purple: 'bg-purple-100 text-purple-800 border-purple-200',
@@ -2273,19 +2292,26 @@ function renderCallRoomView() {
     };
 
     const athletesHtml = (athletes.length > 0)
-      ? athletes.map(a => `
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2 shadow-2xs">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${colorPills[a.color] || 'bg-slate-100'}">${a.color}</span>
-              <div>
-                <div class="font-bold text-xs text-[#0B1E36]">${a.fullName}</div>
-                <div class="text-[11px] text-amber-800 font-semibold">ชื่อเล่น: <strong class="text-slate-900">${a.nickname}</strong> (${a.class} #${a.no})</div>
+      ? athletes.map(a => {
+          const warnings = (regCfg && typeof getStudentSlotWarnings === 'function')
+            ? getStudentSlotWarnings(a, regCfg, null)
+            : [];
+          const hasWarn = warnings.length > 0;
+          return `
+            <div class="p-2.5 rounded-xl border ${hasWarn ? 'border-rose-400 bg-rose-50/60' : 'border-slate-200 bg-white'} flex items-center justify-between gap-2 shadow-2xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold border shrink-0 ${colorPills[a.color] || 'bg-slate-100'}">${a.color}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs text-[#0B1E36] truncate">${a.fullName}</div>
+                  <div class="text-[11px] text-amber-800 font-semibold">ชื่อเล่น: <strong class="text-slate-900">${a.nickname}</strong> (${a.class} #${a.no})</div>
+                  ${hasWarn ? `<div class="text-[10px] font-bold text-rose-700 mt-0.5">⚠️ ${warnings[0]}</div>` : ''}
+                </div>
               </div>
+              <span class="text-[10px] font-mono font-bold text-slate-400 shrink-0">#${a.id}</span>
             </div>
-            <span class="text-[10px] font-mono font-bold text-slate-400">Athlete #${a.id}</span>
-          </div>
-        `).join('')
-      : `<div class="p-3 text-xs text-slate-400 italic bg-white rounded-xl border border-slate-200 text-center">ยังไม่มีรายชื่อนักกีฬาที่ลงทะเบียนในรายการนี้</div>`;
+          `;
+        }).join('')
+      : `<div class="p-3 text-xs text-slate-400 italic bg-white rounded-xl border border-slate-200 text-center col-span-full">ยังไม่มีรายชื่อนักกีฬาที่ลงทะเบียนในรายการนี้</div>`;
 
     const isOdd = ((idx + 1) % 2 !== 0);
     const cardTheme = isOdd ? {
