@@ -342,12 +342,12 @@ const EVENT_REGISTRATION_CONFIG = [
       { id: 6, label: "ชุดสอง (G5–G6) ตัวจริง 2", labelEn: "Set 2 (G5-G6) Player 2", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)" },
       { id: 7, label: "ชุดสอง (G5–G6) ตัวจริง 3", labelEn: "Set 2 (G5-G6) Player 3", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)" },
       { id: 8, label: "ชุดสอง (G5–G6) ตัวจริง 4", labelEn: "Set 2 (G5-G6) Player 4", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)" },
-      { id: 9, label: "ผู้รักษาประตู (GK) รุ่นโต (G5–G6)", labelEn: "Goalkeeper (GK) Senior (G5-G6)", targetGrades: [5, 6], targetGender: "Any", role: "Goalkeeper (ยืนยาวเต็มเกม 8 นาที)" }
+      { id: 9, label: "ผู้รักษาประตู (GK) (G4–G6)", labelEn: "Goalkeeper (GK) (G4–G6)", targetGrades: [4, 5, 6], targetGender: "Any", role: "Goalkeeper (ยืนยาวเต็มเกม 8 นาที)" }
     ],
     medals: "ทีมอันดับ 1–3 รับเหรียญครบทั้ง 9 คน (รวม 27 เหรียญ)",
     medalsEn: "Top 3 teams receive medals for all 9 squad players (27 Medals total)",
-    rules: "แบ่งเหมือนบาสเกตบอล รวม 9 คนต่อสี: เซตแรก 4 นาทีแรกใช้ G3–G4 4 คน • เซตหลัง 4 นาทีหลังใช้ G5–G6 4 คน • ผู้รักษาประตูใช้ Higher Grade (G5–G6) 1 คน ยืนยาวตลอด 8 นาทีไม่เปลี่ยนตัว • หากเสมอในเวลายิงจุดโทษทันที",
-    rulesEn: "Split squad like basketball, 9 players per house: Set 1 (first 4 mins) uses 4 G3-G4 players • Set 2 (last 4 mins) uses 4 G5-G6 players • 1 Goalkeeper from Higher Grade (G5-G6) plays full 8 mins without substituting • If tied at full-time, immediate penalty shootout.",
+    rules: "แบ่งเหมือนบาสเกตบอล รวม 9 คนต่อสี: เซตแรก 4 นาทีแรกใช้ G3–G4 4 คน • เซตหลัง 4 นาทีหลังใช้ G5–G6 4 คน • ผู้รักษาประตูใช้ระดับชั้น ป.4–ป.6 (G4–G6) 1 คน ยืนยาวตลอด 8 นาทีไม่เปลี่ยนตัว • หากเสมอในเวลายิงจุดโทษทันที",
+    rulesEn: "Split squad like basketball, 9 players per house: Set 1 (first 4 mins) uses 4 G3-G4 players • Set 2 (last 4 mins) uses 4 G5-G6 players • 1 Goalkeeper from G4–G6 plays full 8 mins without substituting • If tied at full-time, immediate penalty shootout.",
     standardEventName: "Football 5v5 (ฟุตบอล)"
   },
 
@@ -537,8 +537,8 @@ function getStudentSlotWarnings(student, event, slotIndex) {
         warnings.push(isEn ? `Set 1 Warning: Slots 1–4 are for G3–G4 (Student is G${student.grade})` : `เตือนชุดแรก: ช่อง 1–4 ควรเป็น ป.3–ป.4 (น้อง ป.${student.grade})`);
       } else if (slotIndex >= 4 && slotIndex <= 7 && student.grade < 5) {
         warnings.push(isEn ? `Set 2 Warning: Slots 5–8 are for G5–G6 (Student is G${student.grade})` : `เตือนชุดสอง: ช่อง 5–8 ควรเป็น ป.5–ป.6 (น้อง ป.${student.grade})`);
-      } else if (slotIndex === 8 && student.grade < 5) {
-        warnings.push(isEn ? `GK Warning: Goalkeeper MUST be Senior G5–G6 (Student is G${student.grade})` : `เตือนผู้รักษาประตู: โกล์ต้องเป็นรุ่นโต ป.5–ป.6 เท่านั้น (น้อง ป.${student.grade})`);
+      } else if (slotIndex === 8 && student.grade < 4) {
+        warnings.push(isEn ? `GK Warning: Goalkeeper MUST be G4–G6 (Student is G${student.grade})` : `เตือนผู้รักษาประตู: โกล์ต้องเป็นระดับชั้น ป.4–ป.6 (น้อง ป.${student.grade})`);
       }
     }
   } else if (event.category === 'chairball') {
@@ -779,7 +779,7 @@ function renderEventRegistrationView() {
       icon: '⚽',
       title: isEn ? '3. Football Split-Squad Championship (9 Players • G3–G6)' : 'ลำดับที่ 3: ฟุตบอลแบ่งเซต Championship (9 คน • ป.3–ป.6)',
       shortLabel: isEn ? '3. Football (9)' : '3. ฟุตบอลแบ่งเซต (9 คน)',
-      subtitle: isEn ? '10:00 – 10:15 (Call: 09:50) • Gymnasium • 4 Junior + 4 Senior + 1 GK' : 'เวลา 10:00 – 10:15 น. (เรียกรวม 09:50 น.) • สนามโรงยิม • G3-4 (4 คน) + G5-6 (4 คน) + โกล์รุ่นโต (1 คน)',
+      subtitle: isEn ? '10:00 – 10:15 (Call: 09:50) • Gymnasium • 4 Junior + 4 Senior + 1 GK (G4–G6)' : 'เวลา 10:00 – 10:15 น. (เรียกรวม 09:50 น.) • สนามโรงยิม • G3-4 (4 คน) + G5-6 (4 คน) + โกล์ G4-6 (1 คน)',
       filled: footballFilled,
       total: 9,
       pillStyle: 'border-emerald-300 bg-emerald-50/80 text-emerald-900 hover:bg-emerald-100',

@@ -92,8 +92,8 @@ const EVENT_SCHEDULE = [
     thaiTitle: "ฟุตบอลแบ่งเซต G3–G6 ชิงอันดับ 3 และ 1",
     category: "court",
     location: "Gymnasium Field Court",
-    description: "9 players per team (4 players G3–G4, 4 players G5–G6, and 1 Goalkeeper from Higher Grade). 1st half (4 mins): G3–G4 squad; 2nd half (4 mins): G5–G6 squad. Goalkeeper plays full 8 minutes without substituting. Immediate penalty shootout if tied at full time.",
-    rules: "4 mins 1st set (G3–G4, 4 players) + 4 mins 2nd set (G5–G6, 4 players). 1 Goalkeeper (G5–G6 only) plays the entire match without substitution. No offside. Kick-ins instead of throw-ins. Tied matches proceed directly to sudden-death penalty shootout.",
+    description: "9 players per team (4 players G3–G4, 4 players G5–G6, and 1 Goalkeeper from G4–G6). 1st half (4 mins): G3–G4 squad; 2nd half (4 mins): G5–G6 squad. Goalkeeper plays full 8 minutes without substituting. Immediate penalty shootout if tied at full time.",
+    rules: "4 mins 1st set (G3–G4, 4 players) + 4 mins 2nd set (G5–G6, 4 players). 1 Goalkeeper (G4–G6) plays the entire match without substitution. No offside. Kick-ins instead of throw-ins. Tied matches proceed directly to sudden-death penalty shootout.",
     medals: "9 Gold, 9 Silver, 9 Bronze (27 Medals)",
     highlight: false
   },

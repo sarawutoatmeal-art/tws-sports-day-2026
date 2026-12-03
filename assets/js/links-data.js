@@ -134,11 +134,11 @@ const SPORT_REGISTRATION_CATEGORIES = [
     name: "Football Split-Squad (ฟุตบอลแบ่งเซต)",
     grades: "G3 - G6",
     gender: "Open / Co-ed (E27)",
-    quotaPerColor: "9 players (4 G3–G4 + 4 G5–G6 + 1 Higher Grade GK)",
+    quotaPerColor: "9 players (4 G3–G4 + 4 G5–G6 + 1 GK G4–G6)",
     icon: "activity",
     type: "Team Sport",
-    description: "4 mins G3-G4 squad + 4 mins G5-G6 squad. 1 GK from Higher Grade plays full match without sub. If tied, immediate penalty shootout.",
-    rules: "Separate football and basketball players where possible to avoid player fatigue. Goalkeeper must be G5–G6."
+    description: "4 mins G3-G4 squad + 4 mins G5-G6 squad. 1 GK from G4–G6 plays full match without sub. If tied, immediate penalty shootout.",
+    rules: "Separate football and basketball players where possible to avoid player fatigue. Goalkeeper must be G4–G6."
   },
   {
     id: "chairball",
