@@ -1701,21 +1701,24 @@
           <input 
             type="text" 
             placeholder="ค้นหาชื่อจริง, ชื่อเล่น หรือเลขที่..." 
+            data-i18n-placeholder="reg_modal_search"
             oninput="setModalSearch(this.value)"
             class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50"
           />
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <button 
             onclick="setModalFilterMode('all')" 
+            data-i18n="reg_modal_filter_all"
             class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
           >
             ทุกคนที่ตรงเกณฑ์
           </button>
           <button 
             onclick="setModalFilterMode('zero_events')" 
+            data-i18n="reg_modal_filter_zero"
             class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition"
           >
             ✨ เฉพาะคนที่ยังไม่มีแข่ง (0 รายการ)
@@ -1729,9 +1732,9 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
-        <span class="text-slate-500 italic">เป้าหมาย: กระจายสิทธิ์ให้เด็กทุกคนได้แข่งอย่างน้อย 1–2 รายการ</span>
-        <button onclick="closeEventStudentPickerModal()" class="px-4 py-2 rounded-xl font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 transition">
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
+        <span class="text-slate-500 italic" data-i18n="reg_modal_goal">เป้าหมาย: กระจายสิทธิ์ให้เด็กทุกคนได้แข่งอย่างน้อย 1–2 รายการ</span>
+        <button onclick="closeEventStudentPickerModal()" data-i18n="reg_modal_close" class="px-4 py-2 rounded-xl font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 transition shrink-0">
           ปิดหน้าต่าง
         </button>
       </div>
@@ -1966,13 +1969,13 @@
   </footer>
 
   <!-- Scripts (Versioned to bust browser cache) -->
-  <script src="assets/js/i18n.js?v=20261203_1006" charset="UTF-8"></script>
-  <script src="assets/js/icons.js?v=20261203_1006" charset="UTF-8"></script>
-  <script src="assets/js/students-data.js?v=20261203_1006" charset="UTF-8"></script>
-  <script src="assets/js/duties-data.js?v=20261203_1006" charset="UTF-8"></script>
-  <script src="assets/js/schedule-data.js?v=20261203_1006" charset="UTF-8"></script>
-  <script src="assets/js/links-data.js?v=20261203_1006" charset="UTF-8"></script>
-  <script src="assets/js/event-registration.js?v=20261203_1006" charset="UTF-8"></script>
-  <script src="assets/js/app.js?v=20261203_1006" charset="UTF-8"></script>
+  <script src="assets/js/i18n.js?v=20261203_1107" charset="UTF-8"></script>
+  <script src="assets/js/icons.js?v=20261203_1107" charset="UTF-8"></script>
+  <script src="assets/js/students-data.js?v=20261203_1107" charset="UTF-8"></script>
+  <script src="assets/js/duties-data.js?v=20261203_1107" charset="UTF-8"></script>
+  <script src="assets/js/schedule-data.js?v=20261203_1107" charset="UTF-8"></script>
+  <script src="assets/js/links-data.js?v=20261203_1107" charset="UTF-8"></script>
+  <script src="assets/js/event-registration.js?v=20261203_1107" charset="UTF-8"></script>
+  <script src="assets/js/app.js?v=20261203_1107" charset="UTF-8"></script>
 </body>
 </html>

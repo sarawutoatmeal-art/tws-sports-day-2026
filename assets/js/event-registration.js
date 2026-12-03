@@ -22,8 +22,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก (Main Sprint Track)",
     minGrade: 1, maxGrade: 1, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.1 ชาย • โควตาสีละ 1 คน • ห้ามฟาวล์ออกตัวเกิน 1 ครั้ง",
-    recommendedClass: "G1 Giraffe (ห้อง 1)",
+    rulesEn: "G1 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense • Stay in assigned lane",
+    recommendedClass: "G1 Giraffe (ห้อง 1)", recommendedClassEn: "G1 Giraffe (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -32,8 +34,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 1, maxGrade: 1, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.1 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G1 Hippo (ห้อง 2)",
+    rulesEn: "G1 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G1 Hippo (ห้อง 2)", recommendedClassEn: "G1 Hippo (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
   {
@@ -42,8 +46,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 1, maxGrade: 1, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.1 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G1 Giraffe (ห้อง 1)",
+    rulesEn: "G1 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G1 Giraffe (ห้อง 1)", recommendedClassEn: "G1 Giraffe (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -52,8 +58,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 1, maxGrade: 1, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.1 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G1 Hippo (ห้อง 2)",
+    rulesEn: "G1 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G1 Hippo (ห้อง 2)", recommendedClassEn: "G1 Hippo (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
 
@@ -64,8 +72,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 2, maxGrade: 2, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.2 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G2 Zebra (ห้อง 1)",
+    rulesEn: "G2 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G2 Zebra (ห้อง 1)", recommendedClassEn: "G2 Zebra (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -74,8 +84,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 2, maxGrade: 2, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.2 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G2 Rhino (ห้อง 2)",
+    rulesEn: "G2 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G2 Rhino (ห้อง 2)", recommendedClassEn: "G2 Rhino (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
   {
@@ -84,8 +96,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 2, maxGrade: 2, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.2 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G2 Zebra (ห้อง 1)",
+    rulesEn: "G2 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G2 Zebra (ห้อง 1)", recommendedClassEn: "G2 Zebra (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -94,8 +108,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 2, maxGrade: 2, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.2 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G2 Rhino (ห้อง 2)",
+    rulesEn: "G2 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G2 Rhino (ห้อง 2)", recommendedClassEn: "G2 Rhino (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
 
@@ -106,8 +122,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 3, maxGrade: 3, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.3 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G3 Eagle (ห้อง 1)",
+    rulesEn: "G3 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G3 Eagle (ห้อง 1)", recommendedClassEn: "G3 Eagle (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -116,8 +134,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 3, maxGrade: 3, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.3 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G3 Falcon (ห้อง 2)",
+    rulesEn: "G3 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G3 Falcon (ห้อง 2)", recommendedClassEn: "G3 Falcon (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
   {
@@ -126,8 +146,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 3, maxGrade: 3, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.3 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G3 Eagle (ห้อง 1)",
+    rulesEn: "G3 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G3 Eagle (ห้อง 1)", recommendedClassEn: "G3 Eagle (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -136,8 +158,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 3, maxGrade: 3, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.3 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G3 Falcon (ห้อง 2)",
+    rulesEn: "G3 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G3 Falcon (ห้อง 2)", recommendedClassEn: "G3 Falcon (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
 
@@ -148,8 +172,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 4, maxGrade: 4, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.4 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G4 Leopard (ห้อง 1)",
+    rulesEn: "G4 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G4 Leopard (ห้อง 1)", recommendedClassEn: "G4 Leopard (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -158,8 +184,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 4, maxGrade: 4, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.4 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G4 Panther (ห้อง 2)",
+    rulesEn: "G4 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G4 Panther (ห้อง 2)", recommendedClassEn: "G4 Panther (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
   {
@@ -168,8 +196,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 4, maxGrade: 4, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.4 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G4 Leopard (ห้อง 1)",
+    rulesEn: "G4 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G4 Leopard (ห้อง 1)", recommendedClassEn: "G4 Leopard (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -178,8 +208,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 4, maxGrade: 4, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.4 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G4 Panther (ห้อง 2)",
+    rulesEn: "G4 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G4 Panther (ห้อง 2)", recommendedClassEn: "G4 Panther (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
 
@@ -190,8 +222,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 5, maxGrade: 5, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.5 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G5 Liger (ห้อง 1)",
+    rulesEn: "G5 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G5 Liger (ห้อง 1)", recommendedClassEn: "G5 Liger (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -200,8 +234,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 5, maxGrade: 5, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.5 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G5 Jaguar (ห้อง 2)",
+    rulesEn: "G5 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G5 Jaguar (ห้อง 2)", recommendedClassEn: "G5 Jaguar (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
   {
@@ -210,8 +246,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 5, maxGrade: 5, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.5 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G5 Liger (ห้อง 1)",
+    rulesEn: "G5 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G5 Liger (ห้อง 1)", recommendedClassEn: "G5 Liger (Room 1)",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1 - ห้อง 1)"
   },
   {
@@ -220,8 +258,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 5, maxGrade: 5, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.5 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G5 Jaguar (ห้อง 2)",
+    rulesEn: "G5 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G5 Jaguar (ห้อง 2)", recommendedClassEn: "G5 Jaguar (Room 2)",
     standardEventName: "30m Sprint Heat 2 (วิ่ง 30 ม. Heat 2 - ห้อง 2)"
   },
 
@@ -232,8 +272,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 6, maxGrade: 6, gender: "Boy", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.6 ชาย • โควตาสีละ 1 คน",
-    recommendedClass: "G6 Phoenix",
+    rulesEn: "G6 Boys only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G6 Phoenix", recommendedClassEn: "G6 Phoenix",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1)"
   },
   {
@@ -242,8 +284,10 @@ const EVENT_REGISTRATION_CONFIG = [
     time: "09:00 – 09:45", callTime: "08:50", location: "ลู่วิ่งหลัก",
     minGrade: 6, maxGrade: 6, gender: "Girl", quota: 1,
     medals: "ชิงเหรียญทอง เงิน ทองแดง ประจำรอบทันที",
+    medalsEn: "Direct medal heat: 1st Gold, 2nd Silver, 3rd Bronze (3 Medals)",
     rules: "เฉพาะ ป.6 หญิง • โควตาสีละ 1 คน",
-    recommendedClass: "G6 Phoenix",
+    rulesEn: "G6 Girls only • 1 runner per house • 1 false-start warning, disqualified on 2nd offense",
+    recommendedClass: "G6 Phoenix", recommendedClassEn: "G6 Phoenix",
     standardEventName: "30m Sprint Heat 1 (วิ่ง 30 ม. Heat 1)"
   },
 
@@ -264,7 +308,9 @@ const EVENT_REGISTRATION_CONFIG = [
       { id: 6, label: "ไม้ 6: ป.3 ชาย", labelEn: "Leg 6: G3 Boy", targetGrades: [3], targetGender: "Boy" }
     ],
     medals: "ทีมอันดับ 1–3 รับเหรียญครบทั้ง 6 คน (รวม 18 เหรียญ)",
+    medalsEn: "Top 3 teams receive medals for all 6 runners (18 Medals total)",
     rules: "ชาย 6 คน (ป.1=2, ป.2=2, ป.3=2) • ส่งคทาในเขตรับส่ง • คทาตกผู้ทำตกต้องเก็บเอง",
+    rulesEn: "6 Boys (G1=2, G2=2, G3=2) • Pass baton within exchange zone • Runner who drops baton must retrieve it",
     standardEventName: "6x30m Relay (วิ่งผลัด 6x30 ม.)"
   },
   {
@@ -281,7 +327,9 @@ const EVENT_REGISTRATION_CONFIG = [
       { id: 6, label: "ไม้ 6: ป.3 หญิง", labelEn: "Leg 6: G3 Girl", targetGrades: [3], targetGender: "Girl" }
     ],
     medals: "ทีมอันดับ 1–3 รับเหรียญครบทั้ง 6 คน (รวม 18 เหรียญ)",
+    medalsEn: "Top 3 teams receive medals for all 6 runners (18 Medals total)",
     rules: "หญิง 6 คน (ป.1=2, ป.2=2, ป.3=2) • ส่งคทาในเขตรับส่ง",
+    rulesEn: "6 Girls (G1=2, G2=2, G3=2) • Pass baton within exchange zone • Runner who drops baton must retrieve it",
     standardEventName: "6x30m Relay (วิ่งผลัด 6x30 ม.)"
   },
   {
@@ -298,7 +346,9 @@ const EVENT_REGISTRATION_CONFIG = [
       { id: 6, label: "ไม้ 6: ป.6 ชาย", labelEn: "Leg 6: G6 Boy", targetGrades: [6], targetGender: "Boy" }
     ],
     medals: "ทีมอันดับ 1–3 รับเหรียญครบทั้ง 6 คน (รวม 18 เหรียญ)",
+    medalsEn: "Top 3 teams receive medals for all 6 runners (18 Medals total)",
     rules: "ชาย 6 คน (ป.4=2, ป.5=2, ป.6=2) • ส่งคทาในเขตรับส่ง",
+    rulesEn: "6 Boys (G4=2, G5=2, G6=2) • Pass baton within exchange zone • Runner who drops baton must retrieve it",
     standardEventName: "6x30m Relay (วิ่งผลัด 6x30 ม.)"
   },
   {
@@ -315,7 +365,9 @@ const EVENT_REGISTRATION_CONFIG = [
       { id: 6, label: "ไม้ 6: ป.6 หญิง", labelEn: "Leg 6: G6 Girl", targetGrades: [6], targetGender: "Girl" }
     ],
     medals: "ทีมอันดับ 1–3 รับเหรียญครบทั้ง 6 คน (รวม 18 เหรียญ)",
+    medalsEn: "Top 3 teams receive medals for all 6 runners (18 Medals total)",
     rules: "หญิง 6 คน (ป.4=2, ป.5=2, ป.6=2) • ส่งคทาในเขตรับส่ง",
+    rulesEn: "6 Girls (G4=2, G5=2, G6=2) • Pass baton within exchange zone • Runner who drops baton must retrieve it",
     standardEventName: "6x30m Relay (วิ่งผลัด 6x30 ม.)"
   },
 
@@ -334,20 +386,20 @@ const EVENT_REGISTRATION_CONFIG = [
     minGrade: 3, maxGrade: 6, gender: "Any",
     quota: 9,
     slotsConfig: [
-      { id: 1, label: "ชุดแรก (G3–G4) ตัวจริง 1", labelEn: "Set 1 (G3-G4) Player 1", targetGrades: [3, 4], targetGender: "Any", role: "Set 1 Outfield (4 นาทีแรก)" },
-      { id: 2, label: "ชุดแรก (G3–G4) ตัวจริง 2", labelEn: "Set 1 (G3-G4) Player 2", targetGrades: [3, 4], targetGender: "Any", role: "Set 1 Outfield (4 นาทีแรก)" },
-      { id: 3, label: "ชุดแรก (G3–G4) ตัวจริง 3", labelEn: "Set 1 (G3-G4) Player 3", targetGrades: [3, 4], targetGender: "Any", role: "Set 1 Outfield (4 นาทีแรก)" },
-      { id: 4, label: "ชุดแรก (G3–G4) ตัวจริง 4", labelEn: "Set 1 (G3-G4) Player 4", targetGrades: [3, 4], targetGender: "Any", role: "Set 1 Outfield (4 นาทีแรก)" },
-      { id: 5, label: "ชุดสอง (G5–G6) ตัวจริง 1", labelEn: "Set 2 (G5-G6) Player 1", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)" },
-      { id: 6, label: "ชุดสอง (G5–G6) ตัวจริง 2", labelEn: "Set 2 (G5-G6) Player 2", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)" },
-      { id: 7, label: "ชุดสอง (G5–G6) ตัวจริง 3", labelEn: "Set 2 (G5-G6) Player 3", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)" },
-      { id: 8, label: "ชุดสอง (G5–G6) ตัวจริง 4", labelEn: "Set 2 (G5-G6) Player 4", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)" },
-      { id: 9, label: "ผู้รักษาประตู (GK) (G4–G6)", labelEn: "Goalkeeper (GK) (G4–G6)", targetGrades: [4, 5, 6], targetGender: "Any", role: "Goalkeeper (ยืนยาวเต็มเกม 8 นาที)" }
+      { id: 1, label: "ชุดแรก (G3–G4) ตัวจริง 1", labelEn: "Set 1 (G3-G4) Player 1", targetGrades: [3, 4], targetGender: "Any", role: "Set 1 Outfield (4 นาทีแรก)", roleEn: "Set 1 Outfield (First 4 mins)" },
+      { id: 2, label: "ชุดแรก (G3–G4) ตัวจริง 2", labelEn: "Set 1 (G3-G4) Player 2", targetGrades: [3, 4], targetGender: "Any", role: "Set 1 Outfield (4 นาทีแรก)", roleEn: "Set 1 Outfield (First 4 mins)" },
+      { id: 3, label: "ชุดแรก (G3–G4) ตัวจริง 3", labelEn: "Set 1 (G3-G4) Player 3", targetGrades: [3, 4], targetGender: "Any", role: "Set 1 Outfield (4 นาทีแรก)", roleEn: "Set 1 Outfield (First 4 mins)" },
+      { id: 4, label: "ชุดแรก (G3–G4) ตัวจริง 4", labelEn: "Set 1 (G3-G4) Player 4", targetGrades: [3, 4], targetGender: "Any", role: "Set 1 Outfield (4 นาทีแรก)", roleEn: "Set 1 Outfield (First 4 mins)" },
+      { id: 5, label: "ชุดสอง (G5–G6) ตัวจริง 1", labelEn: "Set 2 (G5-G6) Player 1", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)", roleEn: "Set 2 Outfield (Last 4 mins)" },
+      { id: 6, label: "ชุดสอง (G5–G6) ตัวจริง 2", labelEn: "Set 2 (G5-G6) Player 2", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)", roleEn: "Set 2 Outfield (Last 4 mins)" },
+      { id: 7, label: "ชุดสอง (G5–G6) ตัวจริง 3", labelEn: "Set 2 (G5-G6) Player 3", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)", roleEn: "Set 2 Outfield (Last 4 mins)" },
+      { id: 8, label: "ชุดสอง (G5–G6) ตัวจริง 4", labelEn: "Set 2 (G5-G6) Player 4", targetGrades: [5, 6], targetGender: "Any", role: "Set 2 Outfield (4 นาทีหลัง)", roleEn: "Set 2 Outfield (Last 4 mins)" },
+      { id: 9, label: "ผู้รักษาประตู (GK) (G4–G6)", labelEn: "Goalkeeper (GK) (G4–G6)", targetGrades: [4, 5, 6], targetGender: "Any", role: "Goalkeeper (ยืนยาวเต็มเกม 8 นาที)", roleEn: "Goalkeeper (Full 8 mins, no sub)" }
     ],
     medals: "ทีมอันดับ 1–3 รับเหรียญครบทั้ง 9 คน (รวม 27 เหรียญ)",
     medalsEn: "Top 3 teams receive medals for all 9 squad players (27 Medals total)",
     rules: "แบ่งเหมือนบาสเกตบอล รวม 9 คนต่อสี: เซตแรก 4 นาทีแรกใช้ G3–G4 4 คน • เซตหลัง 4 นาทีหลังใช้ G5–G6 4 คน • ผู้รักษาประตูใช้ระดับชั้น ป.4–ป.6 (G4–G6) 1 คน ยืนยาวตลอด 8 นาทีไม่เปลี่ยนตัว • หากเสมอในเวลายิงจุดโทษทันที",
-    rulesEn: "Split squad like basketball, 9 players per house: Set 1 (first 4 mins) uses 4 G3-G4 players • Set 2 (last 4 mins) uses 4 G5-G6 players • 1 Goalkeeper from G4–G6 plays full 8 mins without substituting • If tied at full-time, immediate penalty shootout.",
+    rulesEn: "Split squad like basketball, 9 players per house: Set 1 (first 4 mins) uses 4 G3–G4 players • Set 2 (last 4 mins) uses 4 G5–G6 players • 1 Goalkeeper from G4–G6 plays full 8 mins without substituting • If tied at full-time, immediate penalty shootout.",
     standardEventName: "Football 5v5 (ฟุตบอล)"
   },
 
@@ -374,7 +426,9 @@ const EVENT_REGISTRATION_CONFIG = [
       { id: 6, label: "ผู้ถือตะกร้า (Basket Catcher G1–G2)", labelEn: "Basket Holder (G1-G2)", targetGrades: [1, 2], targetGender: "Any" }
     ],
     medals: "ทีมอันดับ 1–3 รับเหรียญครบทั้ง 6 คน (รวม 18 เหรียญ)",
+    medalsEn: "Top 3 teams receive medals for all 6 squad players (18 Medals total)",
     rules: "นักเรียน ป.1–ป.2 ไม่จำกัดเพศ รวม 6 คน (ในสนาม 5 + ผู้ถือตะกร้า 1 คน) • ผู้ถือตะกร้ายืนบนพื้นอย่างปลอดภัย • บอลนิ่ม • แข่ง 6 นาทีไม่มีพักครึ่ง",
+    rulesEn: "G1–G2 Open/Co-ed, 6 players per house (5 on court + 1 basket holder) • Basket holder stands safely on floor (no chairs) • Soft ball • 6 mins continuous play",
     standardEventName: "Primary Chairball (แชร์บอล)"
   },
 
@@ -398,7 +452,9 @@ const EVENT_REGISTRATION_CONFIG = [
       { id: 3, label: "ตัวจริง 3 (G3–G4)", labelEn: "Player 3 (G3-G4)", targetGrades: [3, 4], targetGender: "Any" }
     ],
     medals: "รับเหรียญรวมกับชุดโตทั้ง 6 คน (ทีมอันดับ 1–3 รวม 18 เหรียญ)",
+    medalsEn: "Combined medals with Senior squad (all 6 players in Top 3 teams — 18 Medals total)",
     rules: "นักเรียน ป.3–ป.4 ไม่จำกัดเพศ 3 คน • ลงเล่น 3 นาทีแรก • คะแนนนับสะสมต่อเนื่องไปยังชุดโต",
+    rulesEn: "G3–G4 Open/Co-ed, 3 players • Plays first 3 minutes • Running score continues directly into Senior squad half",
     standardEventName: "Basketball 3x3 (บาสเกตบอล)"
   },
   {
@@ -418,7 +474,9 @@ const EVENT_REGISTRATION_CONFIG = [
       { id: 3, label: "ตัวจริง 3 (G5–G6)", labelEn: "Player 3 (G5-G6)", targetGrades: [5, 6], targetGender: "Any" }
     ],
     medals: "รับเหรียญรวมกับชุดเล็กทั้ง 6 คน (ทีมอันดับ 1–3 รวม 18 เหรียญ)",
+    medalsEn: "Combined medals with Junior squad (all 6 players in Top 3 teams — 18 Medals total)",
     rules: "นักเรียน ป.5–ป.6 ไม่จำกัดเพศ 3 คน • ลงเล่น 3 นาทีหลังต่อจากชุดเล็กทันที • แนะนำแยกผู้เล่นจากฟุตบอล",
+    rulesEn: "G5–G6 Open/Co-ed, 3 players • Plays final 3 minutes immediately after Junior squad • Recommended to select different players from Football",
     standardEventName: "Basketball 3x3 (บาสเกตบอล)"
   },
 
@@ -437,7 +495,9 @@ const EVENT_REGISTRATION_CONFIG = [
     minGrade: 1, maxGrade: 6, gender: "Any",
     quota: 12,
     medals: "ชุดขนมรางวัลและคะแนนทีมเชียร์",
+    medalsEn: "Snack treat hamper & Kingdom Spirit points",
     rules: "นักเรียน 12 คน (ชาย 1 หญิง 1 ทุกระดับชั้น ป.1–ป.6) + ผู้ปกครอง 1 คนถือตะกร้ายักษ์ • โยนบอลนิ่มเข้าตะกร้าในเวลา 1 นาที 30 วินาที",
+    rulesEn: "12 students (1 Boy + 1 Girl from every grade G1–G6) + 1 Parent holding giant basket • Throw soft balls into basket within 1 min 30 sec",
     standardEventName: "Fastball Throwing (Family Game)"
   },
   {
@@ -452,7 +512,9 @@ const EVENT_REGISTRATION_CONFIG = [
     minGrade: 1, maxGrade: 6, gender: "Any",
     quota: 6,
     medals: "ชุดขนมรางวัลและคะแนนทีมเชียร์",
+    medalsEn: "Snack treat hamper & Kingdom Spirit points",
     rules: "นักเรียน 6 คน (ป.1–ป.6 ระดับชั้นละ 1 คน) สลับจับมือกับผู้ปกครอง 6 คน (รวมสีละ 12 คน) • ลอดห่วงฮูลาฮูปโดยไม่ปล่อยมือ",
+    rulesEn: "6 students (1 per grade G1–G6) alternating hands with 6 Parents (12 total per house) • Pass hula hoop down the line without breaking hands",
     standardEventName: "Hula Hoop Relay (Family Game)"
   },
   {
@@ -467,7 +529,9 @@ const EVENT_REGISTRATION_CONFIG = [
     minGrade: 1, maxGrade: 3, gender: "Any",
     quota: 3,
     medals: "เหรียญรางวัล Junior Family Champ และขนมรางวัล",
+    medalsEn: "Junior Family Champ medals & snack hamper",
     rules: "นักเรียน ป.1–ป.3 จำนวน 3 คน จับคู่กับผู้ปกครองตนเองคนละ 1 คู่ (รวม 3 คู่/สี) • เดิน 3 ขาผลัดด้วยสายรัดตีนตุ๊กแกนิ่ม",
+    rulesEn: "3 Junior students (G1–G3) paired with their own parent (3 pairs per house) • Shuttle 3-legged relay with soft velcro ankle bands (fast walking only)",
     standardEventName: "3-Legged Race (Family Relay)"
   },
   {
@@ -482,7 +546,9 @@ const EVENT_REGISTRATION_CONFIG = [
     minGrade: 4, maxGrade: 6, gender: "Any",
     quota: 3,
     medals: "เหรียญรางวัล Senior Family Champ และขนมรางวัล",
+    medalsEn: "Senior Family Champ medals & snack hamper",
     rules: "นักเรียน ป.4–ป.6 จำนวน 3 คน จับคู่กับผู้ปกครองตนเองคนละ 1 คู่ (รวม 3 คู่/สี) • เดินเร็วเท่านั้นเพื่อความปลอดภัย",
+    rulesEn: "3 Senior students (G4–G6) paired with their own parent (3 pairs per house) • Fast walking only with soft velcro bands for safety",
     standardEventName: "3-Legged Race (Family Relay)"
   },
 
@@ -501,7 +567,9 @@ const EVENT_REGISTRATION_CONFIG = [
     minGrade: 1, maxGrade: 6, gender: "Any",
     quota: 2,
     medals: "เกียรติบัตรและเสียงเชียร์",
+    medalsEn: "Commemorative certificates & cheers",
     rules: "นักเรียนตัวแทน All-Stars สีละ 2 คน (รวมทั้งงาน 7–8 คน) พบ ทีมคุณแม่ 6 คน • บอลนิ่ม ตะกร้าวางพื้นอย่างปลอดภัย",
+    rulesEn: "2 Student All-Stars per house (7–8 kids total) vs 6 Moms • Soft ball, floor basket (no chair standing), friendly exhibition",
     standardEventName: "Moms vs Kids Chairball (Exhibition)"
   },
   {
@@ -516,7 +584,9 @@ const EVENT_REGISTRATION_CONFIG = [
     minGrade: 1, maxGrade: 6, gender: "Any",
     quota: 2,
     medals: "ถ้วยรางวัล Dad of the Day และขนมรางวัล",
+    medalsEn: "Dad of the Day trophy & sweet treats",
     rules: "นักเรียนตัวแทน All-Stars สีละ 2 คน (รวมทั้งงาน 7–8 คน) พบ ทีมคุณพ่อ 5 คน • ลูกบอลยักษ์นิ่ม เดินเร็วเท่านั้น ไม่มีผู้รักษาประตู",
+    rulesEn: "2 Student All-Stars per house (7–8 kids total) vs 5 Dads • Oversized soft giant ball, speed-walking only, no goalkeepers",
     standardEventName: "Dads vs Kids Giant Soccer (Exhibition)"
   }
 ];
@@ -956,7 +1026,7 @@ function renderEventRegistrationView() {
               <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
                 activeCategory === 'all' ? 'bg-[#C59A3F] text-[#0B1E36]' : 'bg-slate-200 text-slate-800'
               }">
-                1–7 ครบ
+                ${isEn ? 'All 1–7' : '1–7 ครบ'}
               </span>
             </div>
             <div class="text-[11px] font-extrabold leading-tight">${isEn ? 'All Sports Overview' : 'หน้ารวมทุกกีฬา (เรียงลำดับ)'}</div>
@@ -1004,7 +1074,7 @@ function renderEventRegistrationView() {
             onclick="setEventRegCategory('all')" 
             class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#0B1E36] text-[#F4E7BD] hover:bg-[#162F52] transition cursor-pointer shadow-2xs"
           >
-            <span>📋 กลับไปดูหน้ารวมทุกกีฬาตามลำดับ (1–7)</span>
+            <span>${isEn ? '📋 Back to All Sports Overview (1–7)' : '📋 กลับไปดูหน้ารวมทุกกีฬาตามลำดับ (1–7)'}</span>
           </button>
         ` : ''}
       </div>
@@ -1040,7 +1110,10 @@ function renderEventRegistrationView() {
         ev.titleEn.toLowerCase().includes(searchQuery) ||
         ev.code.toLowerCase().includes(searchQuery) ||
         ev.location.toLowerCase().includes(searchQuery) ||
-        ev.rules.toLowerCase().includes(searchQuery)
+        ev.rules.toLowerCase().includes(searchQuery) ||
+        (ev.rulesEn || '').toLowerCase().includes(searchQuery) ||
+        (ev.medals || '').toLowerCase().includes(searchQuery) ||
+        (ev.medalsEn || '').toLowerCase().includes(searchQuery)
       );
     }
 
@@ -1173,7 +1246,7 @@ function renderEventRegistrationView() {
                 ${genderBadge}
                 ${ev.recommendedClass ? `
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300">
-                    🏫 ${ev.recommendedClass}
+                    🏫 ${isEn && ev.recommendedClassEn ? ev.recommendedClassEn : ev.recommendedClass}
                   </span>
                 ` : ''}
                 <span class="text-slate-400">•</span>
@@ -1248,7 +1321,7 @@ function renderEventRegistrationView() {
                 </div>
 
                 <div class="text-[11px] text-slate-600 font-semibold flex items-center gap-2">
-                  <span>ชื่อเล่น: <strong class="text-amber-800">${student.nickname}</strong></span>
+                  <span>${isEn ? 'Nickname:' : 'ชื่อเล่น:'} <strong class="text-amber-800">${student.nickname}</strong></span>
                   <span class="text-slate-300">•</span>
                   <span>${student.class} #${student.no}</span>
                   <span class="text-slate-300">•</span>
@@ -1299,7 +1372,7 @@ function renderEventRegistrationView() {
                   </span>
                 </div>
                 <div class="text-xs text-slate-500 pt-1 italic">
-                  ${slotConfig && slotConfig.role ? slotConfig.role : (isEn ? 'Click below to assign an athlete' : 'คลิกปุ่มด้านล่างเพื่อเลือกนักเรียนลงช่องนี้')}
+                  ${slotConfig && (isEn && slotConfig.roleEn ? slotConfig.roleEn : slotConfig.role) ? (isEn && slotConfig.roleEn ? slotConfig.roleEn : slotConfig.role) : (isEn ? 'Click below to assign an athlete' : 'คลิกปุ่มด้านล่างเพื่อเลือกนักเรียนลงช่องนี้')}
                 </div>
               </div>
 
@@ -1324,13 +1397,13 @@ function renderEventRegistrationView() {
           sectionsHtml += `
             <div class="rounded-xl p-3 border-2 border-rose-300 bg-rose-50/80 shadow-2xs flex flex-col justify-between space-y-2 col-span-full">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-rose-800">⚠️ รายชื่อเกินโควตา (คนที่ ${extraIdx + 1} จากโควตา ${ev.quota} คน)</span>
+                <span class="text-xs font-bold text-rose-800">${isEn ? `⚠️ Over-Quota Entry (#${extraIdx + 1} of ${ev.quota} quota)` : `⚠️ รายชื่อเกินโควตา (คนที่ ${extraIdx + 1} จากโควตา ${ev.quota} คน)`}</span>
                 <span class="text-xs font-bold text-slate-800">${stExtra.fullName} (${stExtra.nickname} - ${stExtra.class})</span>
                 <button 
                   onclick="removeStudentFromEventPrompt(${stExtra.id}, '${ev.code}')"
                   class="px-2.5 py-1 rounded text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
                 >
-                  ปลดชื่อที่เกินออก
+                  ${isEn ? 'Remove Extra' : 'ปลดชื่อที่เกินออก'}
                 </button>
               </div>
             </div>
@@ -1634,7 +1707,8 @@ function executeAssignStudent(studentId, eventCode) {
   }
 
   closeEventStudentPickerModal();
-  showAutoSaveIndicator(`บันทึก ${student.nickname} ลง ${ev.code} เรียบร้อยแล้ว`);
+  const isEn = typeof getLang === 'function' && getLang() === 'en';
+  showAutoSaveIndicator(isEn ? `Assigned ${student.nickname} to ${ev.code}` : `บันทึก ${student.nickname} ลง ${ev.code} เรียบร้อยแล้ว`);
 }
 
 // Remove student ONLY from this specific event (preserves all other registered sports!)
@@ -1667,7 +1741,7 @@ function removeStudentFromEventPrompt(studentId, eventCode) {
       openEventRosterPopover(POPOVER_ROSTER_STATE.activeOrder, true);
     }
 
-    showAutoSaveIndicator(`ปลดชื่อ ${student.nickname} เรียบร้อยแล้ว`);
+    showAutoSaveIndicator(isEn ? `Removed ${student.nickname} from ${ev.code}` : `ปลดชื่อ ${student.nickname} เรียบร้อยแล้ว`);
   }
 }
 

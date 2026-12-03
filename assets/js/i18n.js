@@ -67,6 +67,9 @@ const TWS_I18N = {
     "reg_zero_events": "ยังไม่มีรายการแข่ง (0 Events)",
     "reg_modal_title": "เลือกนักเรียนลงช่องรายการ",
     "reg_modal_search": "พิมพ์ชื่อ, ชื่อเล่น, หรือเลขที่เพื่อค้นหา...",
+    "reg_modal_filter_all": "ทุกคนที่ตรงเกณฑ์",
+    "reg_modal_filter_zero": "✨ เฉพาะคนที่ยังไม่มีแข่ง (0 รายการ)",
+    "reg_modal_goal": "เป้าหมาย: กระจายสิทธิ์ให้เด็กทุกคนได้แข่งอย่างน้อย 1–2 รายการ",
     "reg_modal_close": "ปิดหน้าต่าง",
     "reg_confirm_remove": "คุณต้องการปลดรายชื่อนักเรียนคนนี้ออกจากรายการนี้ใช่หรือไม่?",
 
@@ -201,6 +204,9 @@ const TWS_I18N = {
     "reg_zero_events": "No events assigned yet (0 Events)",
     "reg_modal_title": "Assign Athlete to Event Slot",
     "reg_modal_search": "Type name, nickname, or number to search...",
+    "reg_modal_filter_all": "All Eligible Athletes",
+    "reg_modal_filter_zero": "✨ Priority: Unassigned Only (0 Events)",
+    "reg_modal_goal": "Goal: Ensure every student participates in at least 1–2 events.",
     "reg_modal_close": "Close Window",
     "reg_confirm_remove": "Are you sure you want to remove this athlete from this event slot?",
 
@@ -315,6 +321,9 @@ function setLanguage(lang) {
   // Re-render dynamic views
   if (typeof renderAllViews === 'function') renderAllViews();
   if (typeof renderEventRegistrationView === 'function') renderEventRegistrationView();
+  if (typeof EVENT_REG_STATE !== 'undefined' && EVENT_REG_STATE.activeModalEventCode && typeof renderModalStudentList === 'function') {
+    renderModalStudentList();
+  }
 }
 
 function toggleLanguage() {
